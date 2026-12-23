@@ -8,14 +8,13 @@
   --accent: #a8241c;
   --accent-text: #ffffff;
   --tint: #f6e5e3;
-  --grid: #e3aaa5;
   --serif: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", STSong, SimSun, serif;
   --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #181414; --panel: #231d1d; --text: #ede6e5; --muted: #b0a3a1;
-    --line: #3d3332; --accent: #f2978d; --accent-text: #2a0f0c; --tint: #3a2422; --grid: #7a4640;
+    --line: #3d3332; --accent: #f2978d; --accent-text: #2a0f0c; --tint: #3a2422;
   }
 }
 
@@ -121,18 +120,7 @@ h2.py { font-size: 1.35rem; }
 .answer { margin: 0; font: 1.35rem/1.6 var(--serif); }
 
 .charhead { display: flex; flex-wrap: wrap; gap: 1.25rem 1.75rem; align-items: flex-start; }
-.grid { /* 田字格 */
-  flex: none;
-  width: 8.5rem;
-  height: 8.5rem;
-  font: 400 6.6rem/8.3rem LocalKaiti, 'Kaiti SC', STKaiti, KaiTi, 楷体, 'Kaiti TC', BiauKai, var(--serif);
-  text-align: center;
-  border: 2px solid var(--accent);
-  background:
-    repeating-linear-gradient(90deg, var(--grid) 0 5px, transparent 5px 10px) 0 50% / 100% 1px no-repeat,
-    repeating-linear-gradient(0deg, var(--grid) 0 5px, transparent 5px 10px) 50% 0 / 1px 100% no-repeat,
-    var(--panel);
-}
+.big { flex: none; font: 400 6.6rem/1.1 var(--serif); }
 .charhead .facts { flex: 1; min-width: 12rem; margin: 0; }
 .facts { margin: 1.4rem 0 0; }
 .facts > div { display: flex; gap: 1rem; padding: .15rem 0; }

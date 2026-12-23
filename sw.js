@@ -1,13 +1,12 @@
 /*
  * 离线支持。
  * - 页面、脚本、样式：先走网络，断网或太慢时用缓存，所以更新会自动到达。
- * - 词典数据（地址带 ?v=...）和楷体字体：先用缓存，因为内容不会变。
+ * - 词典数据（地址带 ?v=...）：先用缓存，因为同一版本的内容不会变。
  */
 const CORE = 'chidict-core';
 const DATA = 'chidict-data-';
-const FONT = 'chidict-font-1'; // 换字体时改这个数字，js/app.js 里也要改
 const TIMEOUT_MS = 3000;
-const FILES = ['./', 'about.html', 'style.css', 'fonts/kai.css', 'js/app.js', 'data/index.json',
+const FILES = ['./', 'about.html', 'style.css', 'js/app.js', 'data/index.json',
   'manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 const dataCache = v => DATA + v;
@@ -23,18 +22,20 @@ self.addEventListener('install', event => {
   })());
 });
 
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  await caches.delete('chidict-font-1'); // 旧版存过楷体字体，已不用
+  await self.clients.claim();
+})()));
 
 self.addEventListener('fetch', event => {
   const req = event.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   const v = url.searchParams.get('v');
-  if (url.pathname.endsWith('.woff2')) event.respondWith(cacheFirst(req, FONT));
-  else event.respondWith(v && url.pathname.includes('/data/') ? cacheFirst(req, dataCache(v)) : networkFirst(event));
+  event.respondWith(v && url.pathname.includes('/data/') ? cacheFirst(req, v) : networkFirst(event));
 });
 
-async function cacheFirst(req, name) {
-  const cache = await caches.open(name);
+async function cacheFirst(req, v) {
+  const cache = await caches.open(dataCache(v));
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await fetch(req);
@@ -63,6 +64,6 @@ async function networkFirst(event) {
 async function dropOld(res) {
   const { version } = await res.json();
   for (const k of await caches.keys()) {
-    if ((k.startsWith(DATA) && k !== dataCache(version)) || (k.startsWith('chidict-font-') && k !== FONT)) await caches.delete(k);
+    if (k.startsWith(DATA) && k !== dataCache(version)) await caches.delete(k);
   }
 }

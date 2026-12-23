@@ -323,7 +323,7 @@ function charPage(ch, e) {
   if (c.j) facts.append(row('近义', ...spaced(c.j.map(linkIf))));
   if (c.f) facts.append(row('反义', ...spaced(c.f.map(linkIf))));
   if (c.e) facts.append(row('英文', el('span', { lang: 'en' }, c.e)));
-  const a = el('article', {}, el('div', { class: 'charhead' }, el('h1', { class: 'grid' }, ch), facts));
+  const a = el('article', {}, el('div', { class: 'charhead' }, el('h1', { class: 'big' }, ch), facts));
   if (c.rare) a.append(el('p', { class: 'form' }, '生僻字，原始数据只有简单释义。'));
   for (const r of c.r) a.append(el('section', {}, el('h2', { class: 'py' }, r.p), senses(r.s, ch)));
   if (c.d) {
@@ -463,13 +463,11 @@ async function offline() {
   const btn = $('offline');
   await ready.catch(() => {});
   if (!meta || !window.caches) return;
-  const DATA = 'chidict-data-' + meta.version, FONT = 'chidict-font-1'; // 与 sw.js 一致
-  const css = await fetch('fonts/kai.css').then(r => (r.ok ? r.text() : '')).catch(() => '');
-  const fonts = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => new URL('fonts/' + m[1], location.href).href);
-  const all = [...meta.starts.map((_, n) => new URL(`data/s/${n}.json?v=${meta.version}`, location.href).href), ...fonts];
-  const have = async () => new Set((await Promise.all([DATA, FONT].map(async n => (await (await caches.open(n)).keys()).map(r => r.url)))).flat());
+  const name = 'chidict-data-' + meta.version;
+  const all = meta.starts.map((_, n) => new URL(`data/s/${n}.json?v=${meta.version}`, location.href).href);
+  const have = async () => new Set((await (await caches.open(name)).keys()).map(r => r.url));
   const done = () => { btn.textContent = '已可离线使用'; btn.disabled = true; };
-  btn.textContent = `保存到本机离线使用（${meta.mb + (fonts.length ? 3 : 0)} MB）`;
+  btn.textContent = `保存到本机离线使用（${meta.mb} MB）`;
   btn.hidden = false;
   let got = await have();
   if (all.every(u => got.has(u))) return done();
@@ -477,14 +475,13 @@ async function offline() {
     if (btn.disabled) return;
     btn.disabled = true;
     try {
-      const data = await caches.open(DATA), font = await caches.open(FONT);
+      const cache = await caches.open(name);
       got = await have();
       const todo = all.filter(u => !got.has(u));
       let left = todo.length;
       await Promise.all(Array.from({ length: 6 }, async () => {
         while (todo.length) {
-          const u = todo.pop();
-          await (u.endsWith('.woff2') ? font : data).add(u);
+          await cache.add(todo.pop());
           left--;
           btn.textContent = `正在保存 ${Math.round(100 * (1 - left / all.length))}%`;
         }

@@ -22,7 +22,6 @@
 | `data/wiktionary.txt` | 哪些内容取自 Wiktionary |
 | `tools/translations.py`、`tools/english.mjs` | 从英文版 Wiktionary 数据包取出汉语词条和译词，供 `build.mjs` 补缺词 |
 | `tools/simplify.mjs` | 繁体转简体 |
-| `tools/font.py`、`fonts/` | 田字格用的楷体，切成小份 |
 | `data/english.txt` | 哪些词条取自英文版 Wiktionary |
 | `tools/han.tsv` | 汉字读音和繁简对照，由 `tools/han.swift` 用 macOS 自带的 ICU 生成 |
 
@@ -44,10 +43,6 @@ node tools/english.mjs ~/Downloads/enwiktionary-chinese-translations.jsonl ~/Dow
 node tools/build.mjs ~/Downloads/chinese-xinhua/data ~/Downloads/zhwiktionary-chinese.json ~/Downloads/english-chinese.json
 ```
 
-```bash
-python3 tools/font.py ../HanziQuery/kaiti.ttf
-```
-
 英文版 Wiktionary 数据包的下载地址见 EnDict 的 README；`translations.py` 要用到 EnDict 仓库里的程序，两个仓库要放在同一个文件夹。
 
 合并规则：两边都有的普通词，Wiktionary 的现代释义在前，chinese-xinhua 里说法不同的释义留在后面，意思重复或已经过时的不再显示；方言、古语、书面语的新义项排在最后。成语和单字保留 chinese-xinhua 的释义。缺少的词条、拼音和英文由 Wiktionary 补上。中文来源都没有的词，再由英文版 Wiktionary 补上，释义是英文。释义里编者说的“我国”“我党”改为“中国”“中共”，引文和例句保持原文。没有中文释义的页面、其他语言、词源、翻译都不收。
@@ -56,5 +51,4 @@ python3 tools/font.py ../HanziQuery/kaiti.ttf
 
 - [中文版 Wiktionary](https://zh.wiktionary.org/)（2026 年 12 月 1 日数据包），作者为各词条的编者，采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)。取自它的内容和改编部分同样以 CC BY-SA 4.0 提供，详见 [LICENSE-DATA.md](LICENSE-DATA.md)。
 - [英文版 Wiktionary](https://en.wiktionary.org/)（2026 年 12 月 1 日数据包），许可同上。
-- 田字格的楷体是中易楷体（KaiTi），与 HanziQuery 所用相同，版权归北京中易中标电子信息技术有限公司。
 - [pwxcoo/chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua)。原作者说明数据是从各网站收集整理的，无商业目的，如有侵权将删除。整理方法见 [about.html](about.html)。
