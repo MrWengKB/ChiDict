@@ -2,7 +2,7 @@
 
 免费的汉语词典网站：https://chidict.mrwengkb.com
 
-- 收汉字、词语、成语、歇后语，共 32 万多条
+- 收汉字、词语、成语、歇后语，共 36 万条
 - 输入时有提示；可用汉字、拼音（yinhang）、拼音首字母（hstz）、繁体查询
 - 写了别字会提示正确的词（迫不急待 → 迫不及待）
 - 用 ? 代替一个字，* 代替几个字（画?添足）
@@ -18,14 +18,23 @@
 | `sw.js` | 离线支持 |
 | `data/` | 程序生成，不要手改 |
 | `tools/build.mjs` | 由原始数据生成 `data/` |
+| `tools/wiktionary.mjs` | 从中文版 Wiktionary 数据包取出汉语词条，供 `build.mjs` 合并 |
+| `data/wiktionary.txt` | 哪些内容取自 Wiktionary |
 | `tools/han.tsv` | 汉字读音和繁简对照，由 `tools/han.swift` 用 macOS 自带的 ICU 生成 |
 
-重新生成：把 [chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua) 下载到本文件夹之外（这里的一切都会发布），然后运行：
+重新生成：把 [chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua) 和 [zhwiktionary-latest-pages-articles.xml.bz2](https://dumps.wikimedia.org/zhwiktionary/latest/) 下载到本文件夹之外（这里的一切都会发布），解压后运行：
 
 ```bash
-node tools/build.mjs ~/Downloads/chinese-xinhua/data
+node tools/wiktionary.mjs ~/Downloads/zhwiktionary-latest-pages-articles.xml ~/Downloads/zhwiktionary-chinese.json
 ```
+
+```bash
+node tools/build.mjs ~/Downloads/chinese-xinhua/data ~/Downloads/zhwiktionary-chinese.json
+```
+
+合并规则：chinese-xinhua 已有的内容不变；Wiktionary 只补充缺少的词条，以及空着的拼音和英文。没有中文释义的页面、其他语言、词源、翻译都不收。
 
 ## 来源
 
-数据来自 [pwxcoo/chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua)。原作者说明数据是从各网站收集整理的，无商业目的，如有侵权将删除。整理方法见 [about.html](about.html)。
+- [中文版 Wiktionary](https://zh.wiktionary.org/)（2026 年 12 月 1 日数据包），作者为各词条的编者，采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)。取自它的内容和改编部分同样以 CC BY-SA 4.0 提供，详见 [LICENSE-DATA.md](LICENSE-DATA.md)。
+- [pwxcoo/chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua)。原作者说明数据是从各网站收集整理的，无商业目的，如有侵权将删除。整理方法见 [about.html](about.html)。

@@ -1,7 +1,9 @@
 /*
  * 从 chinese-xinhua 的原始数据生成 data/。
  *
- *   node tools/build.mjs 路径/chinese-xinhua/data
+ *   node tools/build.mjs 路径/chinese-xinhua/data 路径/zhwiktionary-chinese.json
+ *
+ * 第二个文件由 wiktionary.mjs 生成，用来补充缺少的词条、拼音和英文；已有内容不变。
  *
  * 原始数据请放在本文件夹之外：这里的一切都会发布到网站上。
  */
@@ -12,6 +14,7 @@ import crypto from 'node:crypto';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const src = process.argv[2];
 if (!src) { console.error('用法：node tools/build.mjs 路径/chinese-xinhua/data'); process.exit(1); }
+const wiki = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : [];
 const read = f => JSON.parse(fs.readFileSync(path.join(src, f + '.json'), 'utf8'));
 const SHARD_CHARS = 45_000;
 const stats = {};
@@ -287,7 +290,8 @@ for (const [ch, rows] of groups) {
 
 /* ---------- 拼音：对齐到每个字 ---------- */
 
-const sylOf = ch => [...new Set([...(readings.get(ch) || []), usual.get(ch)].filter(Boolean).map(bare))];
+const extra = new Map(); // Wiktionary 单字页的读音，只用来对齐
+const sylOf = ch => [...new Set([...(readings.get(ch) || []), usual.get(ch), ...(extra.get(ch) || [])].filter(Boolean).map(bare))];
 function align(word, py) {
   const cs = [...word].filter(c => HAN.test(c));
   const s = latin(py).toLowerCase().replace(/[^\p{L}]/gu, '').normalize('NFC');
@@ -414,10 +418,78 @@ for (const r of sayings) {
 }
 count('歇后语', [...entries.values()].filter(e => e.x).length);
 
+/* ---------- 并入中文版 Wiktionary ---------- */
+
+const MARKS = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', ü: 'ǖǘǚǜ', ê: 'ê̄ếê̌ề' };
+function placeTone(s) { // goū → gōu
+  const tone = '\u0304\u0301\u030c\u0300'.indexOf(s.normalize('NFD').match(/[\u0304\u0301\u030c\u0300]/)?.[0] || '-');
+  const b = bare(s);
+  if (tone < 0 || b.includes('ê')) return s;
+  const at = /[ae]/.test(b) ? b.search(/[ae]/) : b.includes('ou') ? b.indexOf('o') : Math.max(...[...'iouü'].map(v => b.lastIndexOf(v)));
+  return at < 0 ? s : b.slice(0, at) + MARKS[b[at]][tone] + b.slice(at + 1);
+}
+const wikiNew = new Map(), wikiPinyin = new Map(), credit = new Map();
+const thank = (k, r, what) => { if (!credit.has(k)) credit.set(k, [r.t, new Set()]); credit.get(k)[1].add(what); };
+const keyOf = r => (entries.has(r.t) ? r.t : r.k);
+const oneSyllable = p => syllables.has(bare(p));
+
+for (const r of wiki) if ([...r.k].length === 1) {
+  const m = r.m.map(p => latin(p).toLowerCase()).filter(oneSyllable);
+  if (!m.length) continue;
+  extra.set(r.k, [...(extra.get(r.k) || []), ...m]);
+  if (entries.get(keyOf(r)) || !r.r.length) continue; // 已有的字不动
+  const c = { r: [] };
+  for (const g of r.r) {
+    const p = (g.p.length ? g.p.map(x => latin(x).toLowerCase()).filter(oneSyllable) : m).map(placeTone);
+    if (!p.length) continue;
+    p.forEach(x => addReading(r.k, x));
+    c.r.push({ p: p.join('、'), s: g.s.map(x => x.join('\n')) });
+  }
+  if (!c.r.length) continue;
+  c.rare = 1;
+  if (r.e.length) c.e = r.e.slice(0, 3).join('; ');
+  const alt = tradOf.get(r.k);
+  if (alt) c.t = alt;
+  entry(r.k).c = c;
+  thank(r.k, r, '释义');
+  count('Wiktionary 新字');
+}
+for (const r of wiki) if ([...r.k].length > 1) {
+  const k = keyOf(r), old = entries.get(k);
+  if (r.m[0] && !wikiPinyin.has(k)) {
+    const a = align(k, r.m[0]);
+    if (a && a.some(toned)) wikiPinyin.set(k, [a.map(placeTone), r]);
+  }
+  if (r.r.length && !(old && (old.i || old.w))) {
+    const s = r.r.flatMap(g => g.s.map(x => x.join('\n')));
+    entry(k)[r.y ? 'i' : 'w'] = { s };
+    wikiNew.set(k, r);
+    thank(k, r, '释义');
+    count(r.y ? 'Wiktionary 新成语' : 'Wiktionary 新词');
+  } else if (wikiNew.has(k) && r.r.length) { // 两个繁体写法对应同一个简体词
+    const have = entries.get(k).w || entries.get(k).i;
+    have.s.push(...r.r.flatMap(g => g.s.map(x => x.join('\n'))).filter(x => !have.s.includes(x)));
+    thank(k, r, '释义');
+  }
+  const e = entries.get(k);
+  if (e && (e.i || e.w) && !e.e && r.e.length) { e.e = r.e.slice(0, 3).join('; '); thank(k, r, '英文'); count('Wiktionary 补英文'); }
+}
+const blank = [];
 for (const [w, e] of entries) {
   if ([...w].length === 1 || (!e.i && !e.w)) continue;
-  const a = pinyinOf.get(w) || guess(w);
-  if (a) { e.p = a.join(' '); count('有拼音的词'); } else count('没标拼音的词');
+  let a = pinyinOf.get(w) || (wikiNew.has(w) ? null : guess(w));
+  if (!a && wikiPinyin.has(w)) { const [p, r] = wikiPinyin.get(w); a = p; thank(w, r, '拼音'); count('Wiktionary 补拼音'); }
+  if (a) e.p = a.join(' '); else blank.push(w);
+}
+for (const [w, [p]] of wikiPinyin) if (!pinyinOf.has(w)) pinyinOf.set(w, p);
+for (const w of blank) { // 知道的词多了，再猜一遍；只有方言读音的词不猜
+  const r = wikiNew.get(w);
+  const a = r && !r.m.length ? null : guess(w);
+  if (a) { entries.get(w).p = a.join(' '); count('再推出拼音'); }
+}
+for (const [w, e] of entries) {
+  if ([...w].length === 1 || (!e.i && !e.w)) continue;
+  if (e.p) { count('有拼音的词'); } else count('没标拼音的词');
 }
 
 /* ---------- 输出 ---------- */
@@ -430,6 +502,10 @@ for (const k of keys) if (k.length > 1) for (const c of new Set(k)) family.set(c
 // 常用程度 0-99
 function score(k, e) {
   if (e.c) return Math.min(99, (e.c.rare ? 5 : 40) + Math.round(4 * Math.log2(1 + (family.get(k) || 0))) + (BASIC.includes(k) ? 15 : 0));
+  if (wikiNew.has(k)) { // 新并入的词：有英文对应的多为常用词；只有方言读音的排最后
+    const r = wikiNew.get(k);
+    return r.m.length ? 20 + (r.e.length ? 20 : 0) + (r.r[0].s.length > 1 ? 5 : 0) + (r.y ? 10 : 0) : 2;
+  }
   let n = 1;
   if (compounds.has(k)) n += 4;
   if (modern.has(k)) n += 3;
@@ -483,6 +559,8 @@ for (const k of keys) {
 flush();
 fs.writeFileSync(path.join(out, 'words.txt'), list);
 fs.writeFileSync(path.join(out, 'pinyin.json'), helper);
+if (wiki.length) fs.writeFileSync(path.join(out, 'wiktionary.txt'), '# 取自中文版 Wiktionary 的内容（CC BY-SA 4.0）。每行：词条、原页面、取用部分。原页面和作者名单：https://zh.wiktionary.org/wiki/原页面\n'
+  + [...credit].sort((a, b) => cmp(a[0], b[0])).map(([k, [t, w]]) => `${k}\t${t}\t${[...w].join('、')}`).join('\n') + '\n');
 const version = hash.digest('hex').slice(0, 10);
 fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ version, words: keys.length, mb: Math.round((total + Buffer.byteLength(list) + Buffer.byteLength(helper)) / 1e6), starts }));
 console.log({ version, entries: keys.length, shards: starts.length, mb: (total / 1e6).toFixed(1), list: Buffer.byteLength(list), helper: helper.length });
