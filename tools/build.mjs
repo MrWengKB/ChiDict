@@ -531,23 +531,38 @@ for (const [k, p, s, proper, t, from, word] of english) {
   if (a && a.some(toned)) englishPinyin.set(k, a.map(placeTone));
   count((word ? '英文译词' : '英文版汉语词条') + (proper ? ' 新专名' : ' 新词'));
 }
-// 释义里编者以本国、本党口吻写的“我国”“我党”改成客观称呼；引文、书名和例句保持原文
-const OWN = { 我国: '中国', 我党: '中共' };
-const AS_IS = new Set(['台湾', '闲敝邑', '我国', '我党']);
-const FORCE = new Set(['禹贡', '高丽']); // 句中有“《”或“～”，但确是编者口吻 // 照录；“闲敝邑”的“我国”是解释“敝邑”
+// 释义里编者带立场的说法改成客观称呼；引文、书名和例句保持原文
+const PLACE = '[上天重北广南][海津庆京州]|家乡';
+const OWN = [ // [说法, 改为]，说法是 Kevin 定的
+  [/我国/g, '中国'], [/我党/g, '中共'],
+  [new RegExp(`(${PLACE})解放(?=[前后])`, 'g'), '中共接管$1'], // 各地时间不同，不等于建政
+  [/(?:中国|全国)?解放(?=前|后|初|以来)/g, '中共建政'],
+  [/(?<!人民共和国|独立|明朝)建国(?=前|后|初)/g, '中共建政'],
+  [/国民党反动派/g, '国民党'],
+];
+// 说的是整个国家，不能只写“1949年前”
+const NATION = new Set(['睡狮', '老大帝国', '租界', '汇丰银行', '土地税', '小生产', '轧空']);
+const AS_IS = new Set(['台湾', '闲敝邑', '我国', '我党']); // 照录；“闲敝邑”的“我国”是解释“敝邑”
+const FORCE = new Set(['禹贡', '高丽']); // 句中有“《”或“～”，但确是编者口吻
+const FIX = { 函授学校: ['中国解放后', '中国在中共建政后'], 两面干部: ['我方', '中共方面'], 士兵: ['我军士兵', '中国人民解放军士兵'] };
 function neutral(line, k) {
-  if (FORCE.has(k)) return line.replace(/我国/g, '中国');
-  return line.replace(/我[国党]/g, (x, at) => {
-    const before = line.slice(0, at), after = line.slice(at + 2);
+  if (FIX[k]) line = line.replace(...FIX[k]);
+  const old = NATION.has(k) ? [[/旧中国的/g, '1949年前中国的'], [/旧中国/g, '1949年前的中国']] : [[/旧中国/g, '1949年前']];
+  for (const [re, to] of [...OWN, ...old]) line = line.replace(re, (x, ...m) => {
+    const all = m.pop(), at = m.pop(), out = to.replace('$1', m[0]);
+    const before = all.slice(0, at), after = all.slice(at + x.length);
     const depth = (o, c) => before.split(o).length - before.split(c).length;
-    if (depth('“', '”') > 0 || depth('‘', '’') > 0 || depth('《', '》') > 0) return x;
-    if (/》[^。]{0,12}[：:][^”]*$/.test(before)) return x; // 《书名》：引文
-    if (before.endsWith('（')) { count(`${x}改为${OWN[x]}`); return OWN[x]; }
-    // 同一句里有代替词头的“～”，是例句
-    if (/～[^。]*$/.test(before.split(/ㄧ|｜/).pop()) || /^[^。ㄧ｜]*～/.test(after)) return x;
-    count(`${x}改为${OWN[x]}`);
-    return OWN[x];
+    if (!FORCE.has(k) && !before.endsWith('（')) {
+      if (depth('“', '”') > 0 || depth('‘', '’') > 0 || depth('《', '》') > 0) return x;
+      if (/》[^。]{0,12}[：:][^”]*$/.test(before)) return x; // 《书名》：引文
+      // 同一句里有代替词头的“～”，是例句
+      if (/～[^。]*$/.test(before.split(/ㄧ|｜/).pop()) || /^[^。ㄧ｜]*～/.test(after)) return x;
+      if (/｜[^。]*$/.test(before)) return x; // “｜”隔开的是例句
+    }
+    count(`${x}→${out}`);
+    return out;
   });
+  return line;
 }
 const firstLine = (s, k) => { const [a, ...b] = s.split('\n'); return [neutral(a, k), ...b].join('\n'); };
 for (const [k, e] of entries) {
