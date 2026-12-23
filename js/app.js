@@ -463,11 +463,13 @@ async function offline() {
   const btn = $('offline');
   await ready.catch(() => {});
   if (!meta || !window.caches) return;
-  const name = 'chidict-data-' + meta.version;
-  const all = meta.starts.map((_, n) => new URL(`data/s/${n}.json?v=${meta.version}`, location.href).href);
-  const have = async () => new Set((await (await caches.open(name)).keys()).map(r => r.url));
+  const DATA = 'chidict-data-' + meta.version, FONT = 'chidict-font-1'; // 与 sw.js 一致
+  const css = await fetch('fonts/kai.css').then(r => (r.ok ? r.text() : '')).catch(() => '');
+  const fonts = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => new URL('fonts/' + m[1], location.href).href);
+  const all = [...meta.starts.map((_, n) => new URL(`data/s/${n}.json?v=${meta.version}`, location.href).href), ...fonts];
+  const have = async () => new Set((await Promise.all([DATA, FONT].map(async n => (await (await caches.open(n)).keys()).map(r => r.url)))).flat());
   const done = () => { btn.textContent = '已可离线使用'; btn.disabled = true; };
-  btn.textContent = `保存到本机离线使用（${meta.mb} MB）`;
+  btn.textContent = `保存到本机离线使用（${meta.mb + (fonts.length ? 3 : 0)} MB）`;
   btn.hidden = false;
   let got = await have();
   if (all.every(u => got.has(u))) return done();
@@ -475,13 +477,14 @@ async function offline() {
     if (btn.disabled) return;
     btn.disabled = true;
     try {
-      const cache = await caches.open(name);
+      const data = await caches.open(DATA), font = await caches.open(FONT);
       got = await have();
       const todo = all.filter(u => !got.has(u));
       let left = todo.length;
       await Promise.all(Array.from({ length: 6 }, async () => {
         while (todo.length) {
-          await cache.add(todo.pop());
+          const u = todo.pop();
+          await (u.endsWith('.woff2') ? font : data).add(u);
           left--;
           btn.textContent = `正在保存 ${Math.round(100 * (1 - left / all.length))}%`;
         }

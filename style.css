@@ -125,7 +125,7 @@ h2.py { font-size: 1.35rem; }
   flex: none;
   width: 8.5rem;
   height: 8.5rem;
-  font: 400 6.6rem/8.3rem var(--serif);
+  font: 400 6.6rem/8.3rem LocalKaiti, 'Kaiti SC', STKaiti, KaiTi, 楷体, 'Kaiti TC', BiauKai, var(--serif);
   text-align: center;
   border: 2px solid var(--accent);
   background:

@@ -1,9 +1,10 @@
 /*
  * 从 chinese-xinhua 的原始数据生成 data/。
  *
- *   node tools/build.mjs 路径/chinese-xinhua/data 路径/zhwiktionary-chinese.json
+ *   node tools/build.mjs 路径/chinese-xinhua/data 路径/zhwiktionary-chinese.json 路径/english-chinese.json
  *
- * 第二个文件由 wiktionary.mjs 生成，用来补充缺少的词条、拼音和英文；已有内容不变。
+ * 第二个文件由 wiktionary.mjs 生成，提供现代释义、缺少的词条、拼音和英文。
+ * 第三个文件由 translations.py 和 english.mjs 生成，只补前两者都没有的词，释义是英文词。
  *
  * 原始数据请放在本文件夹之外：这里的一切都会发布到网站上。
  */
@@ -15,6 +16,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const src = process.argv[2];
 if (!src) { console.error('用法：node tools/build.mjs 路径/chinese-xinhua/data'); process.exit(1); }
 const wiki = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : [];
+const english = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : [];
 const read = f => JSON.parse(fs.readFileSync(path.join(src, f + '.json'), 'utf8'));
 const SHARD_CHARS = 45_000;
 const stats = {};
@@ -518,12 +520,48 @@ for (const r of wiki) if ([...r.k].length > 1) {
   const e = entries.get(k);
   if (e && (e.i || e.w) && !e.e && r.e.length) { e.e = r.e.slice(0, 3).join('; '); thank(k, r, '英文'); count('Wiktionary 补英文'); }
 }
+// 前面都没有的词，用英文词条的汉语译词补上，释义是英文
+const fromEnglish = new Map(), englishPinyin = new Map();
+for (const [k, p, s, proper, t, from, word] of english) {
+  if (entries.has(k) || entries.has(t)) continue;
+  entry(k).w = { s };
+  fromEnglish.set(k, { proper, from, word, n: word ? from.length : s.length });
+  const full = [...p].map(c => (HAN.test(c) ? usual.get(c) || c : c)).join('');
+  const a = p && align(k, full);
+  if (a && a.some(toned)) englishPinyin.set(k, a.map(placeTone));
+  count((word ? '英文译词' : '英文版汉语词条') + (proper ? ' 新专名' : ' 新词'));
+}
+// 释义里编者以本国、本党口吻写的“我国”“我党”改成客观称呼；引文、书名和例句保持原文
+const OWN = { 我国: '中国', 我党: '中共' };
+const AS_IS = new Set(['台湾', '闲敝邑', '我国', '我党']);
+const FORCE = new Set(['禹贡', '高丽']); // 句中有“《”或“～”，但确是编者口吻 // 照录；“闲敝邑”的“我国”是解释“敝邑”
+function neutral(line, k) {
+  if (FORCE.has(k)) return line.replace(/我国/g, '中国');
+  return line.replace(/我[国党]/g, (x, at) => {
+    const before = line.slice(0, at), after = line.slice(at + 2);
+    const depth = (o, c) => before.split(o).length - before.split(c).length;
+    if (depth('“', '”') > 0 || depth('‘', '’') > 0 || depth('《', '》') > 0) return x;
+    if (/》[^。]{0,12}[：:][^”]*$/.test(before)) return x; // 《书名》：引文
+    if (before.endsWith('（')) { count(`${x}改为${OWN[x]}`); return OWN[x]; }
+    // 同一句里有代替词头的“～”，是例句
+    if (/～[^。]*$/.test(before.split(/ㄧ|｜/).pop()) || /^[^。ㄧ｜]*～/.test(after)) return x;
+    count(`${x}改为${OWN[x]}`);
+    return OWN[x];
+  });
+}
+const firstLine = (s, k) => { const [a, ...b] = s.split('\n'); return [neutral(a, k), ...b].join('\n'); };
+for (const [k, e] of entries) {
+  if (AS_IS.has(k)) continue;
+  for (const o of [e.w, e.i, ...(e.c?.r || [])]) if (o?.s) o.s = o.s.map(x => firstLine(x, k));
+  if (e.i?.d && !/^[^《]{2,8}《[^》]+》/.test(e.i.d)) e.i.d = neutral(e.i.d);
+  for (const d of e.c?.d || []) d.s = d.s.map(x => (Array.isArray(x) ? [typeof x[0] === 'string' ? neutral(x[0]) : x[0], ...x.slice(1)] : firstLine(x)));
+}
 const blank = [];
 for (const [w, e] of entries) {
   if ([...w].length === 1 || (!e.i && !e.w)) continue;
-  let a = pinyinOf.get(w) || (wikiNew.has(w) ? null : guess(w));
+  let a = pinyinOf.get(w) || (wikiNew.has(w) || fromEnglish.has(w) ? null : guess(w));
   if (!a && wikiPinyin.has(w)) { const [p, r] = wikiPinyin.get(w); a = p; thank(w, r, '拼音'); count('Wiktionary 补拼音'); }
-  if (a) e.p = a.join(' '); else blank.push(w);
+  if (a) e.p = a.join(' '); else if (!fromEnglish.has(w)) blank.push(w);
 }
 for (const [w, [p]] of wikiPinyin) if (!pinyinOf.has(w)) pinyinOf.set(w, p);
 for (const w of blank) { // 知道的词多了，再猜一遍；只有方言读音的词不猜
@@ -531,6 +569,8 @@ for (const w of blank) { // 知道的词多了，再猜一遍；只有方言读�
   const a = r && !r.m.length ? null : guess(w);
   if (a) { entries.get(w).p = a.join(' '); count('再推出拼音'); }
 }
+for (const [w, a] of englishPinyin) pinyinOf.set(w, a);
+for (const w of fromEnglish.keys()) { const a = pinyinOf.get(w) || guess(w); if (a) entries.get(w).p = a.join(' '); }
 for (const [w, e] of entries) {
   if ([...w].length === 1 || (!e.i && !e.w)) continue;
   if (e.p) { count('有拼音的词'); } else count('没标拼音的词');
@@ -550,6 +590,7 @@ function score(k, e) {
     const r = wikiNew.get(k);
     return r.m.length ? 20 + (r.e.length ? 30 : 0) + (inExample(r) ? 20 : 0) + (r.r[0].s.length > 1 ? 5 : 0) + (r.y ? 10 : 0) : 2;
   }
+  if (fromEnglish.has(k)) { const r = fromEnglish.get(k); return r.proper ? 8 : 25 + Math.min(5, r.n - 1) * 5; }
   let n = 1;
   if (compounds.has(k)) n += 4;
   if (modern.has(k)) n += 3;
@@ -604,6 +645,8 @@ for (const k of keys) {
 flush();
 fs.writeFileSync(path.join(out, 'words.txt'), list);
 fs.writeFileSync(path.join(out, 'pinyin.json'), helper);
+if (fromEnglish.size) fs.writeFileSync(path.join(out, 'english.txt'), '# 取自英文版 Wiktionary 的词条（CC BY-SA 4.0）。每行：词条、原页面。原页面和作者名单：https://en.wiktionary.org/wiki/原页面\n'
+  + [...fromEnglish].sort((a, b) => cmp(a[0], b[0])).map(([k, r]) => `${k}\t${r.from.join('；')}`).join('\n') + '\n');
 if (wiki.length) fs.writeFileSync(path.join(out, 'wiktionary.txt'), '# 取自中文版 Wiktionary 的内容（CC BY-SA 4.0）。每行：词条、原页面、取用部分。原页面和作者名单：https://zh.wiktionary.org/wiki/原页面\n'
   + [...credit].sort((a, b) => cmp(a[0], b[0])).map(([k, [t, w]]) => `${k}\t${t}\t${[...w].join('、')}`).join('\n') + '\n');
 const version = hash.digest('hex').slice(0, 10);
