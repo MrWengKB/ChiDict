@@ -1,23 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- GA-START: Google Analytics (removed from Play AAB and children's Android apps) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-LVJJ4GY9FC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  window['ga-disable-' + (location.hostname.endsWith('mrwengkb.com') ? 'G-LVJJ4GY9FC' : 'G-LTPG53P95H')] = true;
-  gtag('config', 'G-LVJJ4GY9FC');
-</script>
-<!-- GA-END -->
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>汉语词典 ChiDict</title>
-<style>body{font-family:system-ui,sans-serif;text-align:center;padding:20vh 1rem;color-scheme:light dark}</style>
+  <!-- GA-START: Google Analytics (removed from Play AAB and children's Android apps) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LVJJ4GY9FC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    window['ga-disable-' + (location.hostname.endsWith('mrwengkb.com') ? 'G-LVJJ4GY9FC' : 'G-LTPG53P95H')] = true;
+    gtag('config', 'G-LVJJ4GY9FC');
+  </script>
+  <!-- GA-END -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>汉语词典 ChiDict</title>
+  <meta name="description" content="免费汉语词典，收汉字、词语、成语、歇后语三十多万条，可用汉字、拼音、简拼查询，可离线使用。">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f7f5f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181414" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-title" content="汉语词典">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
-<h1>汉语词典</h1>
-<p>网站建设中。</p>
+  <header>
+    <a class="brand" href="#">汉语词典</a>
+    <form id="search" role="search" autocomplete="off">
+      <label class="hide" for="q">输入汉字、词语或拼音</label>
+      <input id="q" type="search" placeholder="汉字、词语或拼音" autocomplete="off" autocapitalize="none"
+        autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+      <button type="submit">查询</button>
+      <ul id="suggest" role="listbox" aria-label="提示" hidden></ul>
+    </form>
+  </header>
+  <main id="page">
+    <div class="home">
+      <h1>查字、词、成语、歇后语</h1>
+      <p>共三十二万多条。不会写可以用拼音，写了别字也能找到。</p>
+      <ul class="try">
+        <li><a href="#%E8%A1%8C">行</a> <span>读音、释义、笔顺、古文例句</span></li>
+        <li><a href="#yinhang">yinhang</a> <span>用拼音查“银行”</span></li>
+        <li><a href="#hstz">hstz</a> <span>用拼音首字母查“画蛇添足”</span></li>
+        <li><a href="#%E8%BF%AB%E4%B8%8D%E6%80%A5%E5%BE%85">迫不急待</a> <span>写错了，提示“迫不及待”</span></li>
+        <li><a href="#%E4%B8%80%3F%E4%B8%80%3F">一?一?</a> <span>用 ? 代替一个字，* 代替几个字</span></li>
+        <li><a href="#%E6%BC%A2%E8%AA%9E">漢語</a> <span>繁体也能查</span></li>
+      </ul>
+      <p><button type="button" id="random" class="more">随便翻一条成语</button></p>
+    </div>
+  </main>
+  <footer>
+    <a href="about.html">说明与来源</a>
+    <button type="button" id="install" hidden>安装应用</button>
+    <button type="button" id="offline" hidden>保存到本机离线使用</button>
+  </footer>
+  <noscript><p class="def">查询需要打开 JavaScript。</p></noscript>
+  <script src="js/app.js"></script>
 </body>
 </html>

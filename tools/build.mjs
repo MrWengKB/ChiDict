@@ -1,0 +1,497 @@
+/*
+ * 从 chinese-xinhua 的原始数据生成 data/。
+ *
+ *   node tools/build.mjs 路径/chinese-xinhua/data
+ *
+ * 原始数据请放在本文件夹之外：这里的一切都会发布到网站上。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const src = process.argv[2];
+if (!src) { console.error('用法：node tools/build.mjs 路径/chinese-xinhua/data'); process.exit(1); }
+const read = f => JSON.parse(fs.readFileSync(path.join(src, f + '.json'), 'utf8'));
+const SHARD_CHARS = 45_000;
+const stats = {};
+const count = (k, n = 1) => { stats[k] = (stats[k] || 0) + n; };
+
+/* ---------- 文字与拼音 ---------- */
+
+const H = '\\u3400-\\u9fff\\u{20000}-\\u{3ffff}〇';
+const HAN = new RegExp(`^[${H}]+$`, 'u');
+const L = 'a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿê';
+const latin = s => s.replace(/ɡ/g, 'g').replace(/ɑ/g, 'a');
+const bare = s => latin(s).normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC');
+const toned = s => s !== bare(s);
+
+const usual = new Map(), simple = {}, tradOf = new Map();
+for (const line of fs.readFileSync(path.join(ROOT, 'tools/han.tsv'), 'utf8').trimEnd().split('\n')) {
+  const [c, py, s] = line.split('\t');
+  if (py) usual.set(c, py);
+  if (s !== c) {
+    simple[c] = s;
+    if (!tradOf.has(s)) tradOf.set(s, []);
+    tradOf.get(s).push(c);
+  }
+}
+
+const syllables = new Set([...[...usual.values()].map(bare), 'm', 'n', 'ng', 'hm', 'ê', 'ei', 'yo', 'o', 'lo', 'dei', 'zhei', 'nei', 'shei', 'tei', 'dia', 'fiao']);
+
+function tidy(s) {
+  s = latin(s).normalize('NFC').replace(/\r/g, '')
+    .replace(/﹑/g, '、').replace(/﹔/g, '；').replace(/﹐/g, '，').replace(/∶/g, '：').replace(/(?<=[\u4e00-\u9fff])[﹒．](?=[\u4e00-\u9fff])/g, '·').replace(/[﹒．]/g, '.')
+    .replace(/[♂●◇╠]/g, '').replace(/[\u3000\t ]+/g, ' ');
+  const paren = new RegExp(`\\(([^()]*[${H}～][^()]*)\\)`, 'gu'); // 含中文的括号用全角
+  s = s.replace(paren, '（$1）').replace(paren, '（$1）');
+  // 中文之间的半角标点
+  const near = `[${H}～》）”"。、]`;
+  s = s.replace(new RegExp(`(?<=${near}) ?, ?`, 'gu'), '，').replace(new RegExp(`(?<=${near}) ?; ?`, 'gu'), '；')
+    .replace(new RegExp(`(?<=[${H}～])!`, 'gu'), '！').replace(new RegExp(`(?<=[${H}～])\\?(?=$|[\\n”》;；）-])`, 'gu'), '？')
+    .replace(/-{2,}/g, '——').replace(/([。！？”])——(?=[^，。]{1,24}《)/g, '$1 ——').replace(/([。！？”])——(?=《)/g, '$1 ——');
+  return s.trim();
+}
+
+/* ---------- 读入 ---------- */
+
+const chars = read('word'), idioms = read('idiom'), words = read('ci'), sayings = read('xiehouyu');
+const known = new Set([...idioms.map(r => r.word), ...words.map(r => r.ci), ...chars.map(r => r.word)]);
+const common = new Set(); // 现代词，用来判断例句从哪里开始
+
+// 原始数据丢了所有的左引号：“同啊”。 只剩 同啊”。 按上下文补回，补不回就去掉右引号
+const LEAD = /[与同通作即叫称为见跟似用从的指说曰谓写成读像如是及和或]$/;
+function quotes(s) {
+  if (!s.includes('”')) return pairs(s);
+  let out = '';
+  const parts = s.split('”');
+  const last = parts.pop();
+  for (const p of parts) {
+    if (p.lastIndexOf('“') >= 0) { out += p + '”'; continue; }
+    const m = p.match(/^([\s\S]*[，。；：、（(！？\n ]|)([^，。；：、（(！？\n ]*)$/);
+    const [, head, tail] = m;
+    let at = -1;
+    const cite = p.lastIndexOf('》');
+    for (let i = 1; i < tail.length && at < 0; i++) if (LEAD.test(tail.slice(0, i)) && known.has(tail.slice(i))) at = i;
+    if (at < 0 && known.has(tail)) at = 0;
+    if (at < 0) for (let i = tail.length - 1; i > 0 && at < 0; i--) if (tail.length - i <= 8 && LEAD.test(tail.slice(0, i))) at = i;
+    if (at < 0 && tail && tail.length <= 4) at = 0;
+    if (cite >= 0 && p.length - cite > 2 && /[。！？’]$/.test(p)) {
+      const cut = cite + 1 + p.slice(cite + 1).match(/^(?:[。，]|(?:第[一二三四五六七八九十百○〇0-9]+|卷[一二三四五六七八九十百○〇0-9]+|[（(][^）)]*[）)]|[序跋注上中下折回出章卷节本集](?![\u4e00-\u9fff]{0,1}[，。]))*)/)[0].length;
+      const [a, b] = [p.slice(0, cut), p.slice(cut)];
+      const said = b.match(/^([^，。；！？‘]{0,10}?(?:曰|云|道|注|谓))(?=.{3})/);
+      out += said ? `${a}${said[1]}：“${b.slice(said[1].length)}”` : `${a}${/[。，]$/.test(a) ? '' : '：'}“${b}”`;
+      count('补回引号');
+    } else if (at >= 0) { out += head + tail.slice(0, at) + '“' + tail.slice(at) + '”'; count('补回引号'); }
+    else { out += p; count('去掉单个引号'); }
+  }
+  return pairs(out + last).replace(/([。！？])”。/g, '$1”');
+}
+// 直引号成对换成弯引号
+function pairs(s) {
+  if ((s.match(/"/g) || []).length % 2) return s.replace(/"/g, '');
+  let open = false;
+  return s.replace(/"/g, () => ((open = !open) ? '“' : '”'));
+}
+const text = s => quotes(tidy(s)).replace(/^[：；，]\s*/, '');
+
+// 走～走。 → 走：～走。 释义和例子之间的冒号也丢了，能认出例词时补回
+function colon(s, word) {
+  const p = s.indexOf('～');
+  if (p < 1 || s.slice(0, p).includes('：')) return s;
+  const plain = s.replace(/～/g, word), k = [...word].length === 1 ? word.length : 0;
+  if (!k) return s;
+  let best = null;
+  for (let a = 0; a <= 3; a++) for (let b = 0; b <= 3; b++) {
+    if (a + b < 1 || p - a < 1) continue;
+    const t = plain.slice(p - a, p + k + b);
+    if (t.length === a + b + k && common.has(t) && (!best || t.length > best.n)) best = { n: t.length, at: p - a };
+  }
+  while (best && /[他她我你它很不太这那人]/.test(s[best.at - 1])) best.at--;
+  if (!best || best.at < 1 || !/[\p{Script=Han}）]$/u.test(s.slice(0, best.at))) return s;
+  return s.slice(0, best.at) + '：' + s.slice(best.at);
+}
+
+/* ---------- 汉字 ---------- */
+
+const PYLINE = new RegExp(`^[${L}ɡɑ]+$`, 'u');
+const PYWORDS = new RegExp(`^[A-Za-z${L}ɡɑ－\\-—,，'’ ·]+$`, 'u');
+const entries = new Map(), compounds = new Map();
+const entry = k => { if (!entries.has(k)) entries.set(k, {}); return entries.get(k); };
+
+// 高频字：more 字段是完整的字典文本
+function parseMore(ch, more) {
+  const lines = latin(more).split('\n').map(l => l.trim()).filter(Boolean);
+  const top = lines.shift() || '';
+  const out = { r: [], d: [] };
+  const info = top.match(/总笔画 ?(\d+)/);
+  if (info) out.n = +info[1];
+  const rad = top.match(/部首 (\S+) 部首笔画/);
+  if (rad) out.b = rad[1];
+  const order = more.match(/笔顺编号(\d+)/);
+  if (order) out.o = order[1];
+  // 近义字、反义字：开头连续两行只有汉字和分号
+  const glyphs = l => (/^(?:[^\x00-\x7f；]{1,3} ?；)+$/.test(l) ? l.split('；').map(x => x.trim()).filter(x => HAN.test(x)) : null);
+  let i = 0;
+  if (/^[A-Za-z].*；$/.test(lines[0] || '')) out.e = lines[i++].split('；').map(x => x.trim()).filter(Boolean).join('; ');
+  const g1 = glyphs(lines[i] || ''), g2 = glyphs(lines[i + 1] || '');
+  if (g1 && g2) { out.j = g1; out.f = g2; }
+
+  const isHead = l => l === ch || (l.startsWith(ch) && /^\d$/.test(l.slice(ch.length)));
+  for (; i < lines.length; i++) {
+    if (!isHead(lines[i])) continue;
+    const sec = { v: [], p: '', body: [] };
+    let j = i + 1, z = false;
+    for (let k = 0; k < 5 && j < lines.length; k++, j++) { // 异体、读音、词性
+      const l = lines[j];
+      const zh = l.match(new RegExp(`^([${L}]+)　`, 'u'));
+      if (zh) { sec.p = zh[1]; z = true; j++; break; }
+      if (PYLINE.test(l)) { sec.p = l; j++; break; }
+      if (/^[（(].*[）)]$/.test(l) || /^[^\x00-\x7f。，]+(、[^\x00-\x7f。，]+)*$/.test(l) && !/^〈/.test(l)) sec.v.push(...l.replace(/[（）()①-⑳～?]/g, '').split(/[、，]/));
+      else if (/^〈.+〉$/.test(l)) sec.pos = l;
+      else if (!/^\(\d+\)$/.test(l)) break;
+    }
+    if (/^〈.+〉$/.test(lines[j] || '')) sec.pos = lines[j++];
+    for (; j < lines.length && !isHead(lines[j]); j++) sec.body.push(lines[j]);
+    i = j - 1;
+    if (!sec.p) sec.p = out.d.at(-1)?.p || '';
+    if (sec.p && !syllables.has(bare(sec.p))) continue; // “佻 tiāotà”一类是词，不是单字读音
+    (z ? concise : detailed)(ch, sec, out);
+  }
+  return out;
+}
+
+const junk = l => /^郑码|^笔画数|^[A-Za-z][^\u4e00-\u9fff]*；$/.test(l);
+
+function numbered(lines) { // (1) 独占一行，后面是内容
+  const items = [];
+  let fresh = true;
+  for (const l of lines) {
+    if (/^\(\d+\)$/.test(l)) { fresh = true; continue; }
+    if (fresh || !items.length) { items.push([l]); fresh = false; } else items.at(-1).push(l);
+  }
+  return items;
+}
+
+function concise(ch, sec, out) {
+  const stop = sec.body.findIndex(junk);
+  const body = stop < 0 ? sec.body : sec.body.slice(0, stop);
+  const s = numbered(body).map(g => colon(text(g.join('')), ch)).filter(Boolean);
+  const old = out.r.find(r => r.p === sec.p);
+  if (old) old.s.push(...s);
+  else if (s.length) out.r.push({ p: sec.p, s });
+  out.v = [...(out.v || []), ...sec.v.map(v => [v, sec.p])];
+}
+
+function detailed(ch, sec, out) {
+  const own = [];
+  let word = null;
+  const b = sec.body;
+  for (let i = 0; i < b.length; i++) {
+    const l = b[i], next = b[i + 1] || '';
+    if (HAN.test(l.replace(/[，、·（）]/g, '')) && [...l].length > 1 && l.includes(ch) && PYWORDS.test(next)
+        && new RegExp(`[${L}]{2}`, 'u').test(next)) {
+      word = { w: l, p: next, body: [] };
+      if (!compounds.has(l)) compounds.set(l, []);
+      compounds.get(l).push(word);
+      i++;
+    } else if (!junk(l)) (word ? word.body : own).push(l);
+  }
+  out.v = [...(out.v || []), ...sec.v.map(v => [v, sec.p])];
+  const s = numbered(own.filter(l => !/^另见/.test(l)).map(l => l.replace(/ ?\[[^\]\u4e00-\u9fff]*\]/g, '').replace(/^\[[口方书]\]：?/, ''))).map(g => g.filter(Boolean)).filter(g => g.length);
+  if (s.length) out.d.push({ p: sec.p, ...(sec.pos && { t: sec.pos.replace(/[〈〉]/g, '') }), s });
+}
+
+// 生僻字：explanation 里的 字pinyin 1.… 2.…
+function parseShort(ch, e) {
+  const t = '\n' + latin(e);
+  const re = new RegExp(`\\n\\s*${ch}[^a-z\\n]{0,12}?([${L}]+)\\d?`, 'gu');
+  const marks = [...t.matchAll(re)];
+  return marks.map((m, i) => {
+    const body = t.slice(m.index + m[0].length, marks[i + 1]?.index).replace(/〈.〉/g, '');
+    const s = body.split(/\s*(?:[⒈-⒛]|(?<![\d·])\d{1,2}\.(?!\d))\s*/).map(x => x.replace(/\s*\n\s*/g, ' ').trim()).filter(x => x && !/^[?？]$/.test(x));
+    return { p: m[1], s };
+  }).filter(r => r.s.length && syllables.has(bare(r.p)));
+}
+
+const groups = new Map();
+for (const r of chars) {
+  if (!HAN.test(r.word)) continue;
+  if (!groups.has(r.word)) groups.set(r.word, []);
+  groups.get(r.word).push(r);
+}
+const raw = new Map();
+for (const [ch, rows] of groups) {
+  const full = rows.find(r => r.more.includes('笔顺编号'));
+  if (full) { raw.set(ch, { full, rows }); continue; }
+}
+// 第一遍只为收集现代词（colon 要用）
+for (const [ch, { full }] of raw) parseMore(ch, full.more);
+for (const w of compounds.keys()) common.add(w);
+for (const r of idioms) common.add(r.word);
+compounds.clear();
+
+const readings = new Map(); // 字 → 带调读音
+const addReading = (ch, p) => {
+  if (!p) return;
+  if (!readings.has(ch)) readings.set(ch, []);
+  if (!readings.get(ch).includes(p)) readings.get(ch).push(p);
+};
+
+for (const [ch, rows] of groups) {
+  let c;
+  if (raw.has(ch)) {
+    const { full } = raw.get(ch);
+    c = parseMore(ch, full.more);
+    const short = parseShort(ch, full.explanation);
+    if (!c.r.length) c.r = short.map(r => ({ p: r.p, s: r.s.map(s => colon(text(s), ch)) }));
+    // 简明释义没有的读音，从另一本里补
+    else for (const r of short) if (toned(r.p) && !c.r.some(x => x.p === r.p)) c.r.push({ p: r.p, s: r.s.map(s => colon(text(s), ch)) });
+    if (!c.r.length && c.d.length) { c.r = c.d.map(d => ({ p: d.p, s: d.s.map(g => text(g[0])) })); c.d = []; }
+    c.d = c.d.map(d => ({ ...d, s: d.s.map(g => g.map(text)) }));
+    // 还缺的读音，取详细释义里各义项的第一行
+    for (const p of new Set(c.d.map(d => d.p))) if (toned(p) && !c.r.some(x => x.p === p)) {
+      const s = c.d.filter(d => d.p === p).flatMap(d => d.s.map(g => g[0])).filter(x => !/^(又如|（(形声|会意|象形|指事)|同本义)/.test(x));
+      if (s.length) c.r.push({ p, s: s.slice(0, 8) });
+    }
+    const main = latin(full.pinyin);
+    c.r.sort((a, b) => (b.p === main) - (a.p === main));
+    if (!c.b && full.radicals) c.b = full.radicals;
+  } else {
+    // 生僻字的字头常常乱码（释义属于另一个字）。读音对得上 Unicode 才收
+    const r = [];
+    for (const row of rows) {
+      const list = parseShort(ch, row.explanation);
+      if (list.some(x => bare(x.p) === bare(usual.get(ch) || '-'))) r.push(...list.filter(x => !r.some(y => y.p === x.p)));
+      else count('剔除存疑生僻字');
+    }
+    if (!r.length) continue;
+    c = { r: r.map(x => ({ p: x.p, s: x.s.map(s => text(s)) })), d: [], rare: 1 };
+    const row = rows.find(x => x.radicals);
+    if (row) { c.b = row.radicals; c.n = +row.strokes; }
+  }
+  if (!c.r.length) { count('没有释义的字'); continue; }
+  for (const r of c.r) addReading(ch, r.p);
+  // 繁体、异体：字形也有乱码，用读音核对
+  const trad = (tradOf.get(ch) || []);
+  const other = [...new Set((c.v || []).filter(([v, p]) => [...v].length === 1 && HAN.test(v) && v !== ch && !trad.includes(v)
+    && usual.has(v) && bare(usual.get(v)) === bare(p)).map(([v]) => v))];
+  delete c.v;
+  const alt = trad.filter(t => !(ch === '着' || ch === '了')); // 着、了自身就是正字
+  if (alt.length) c.t = alt;
+  if (other.length) c.y = other;
+  if (!c.d.length) delete c.d;
+  entry(ch).c = c;
+  count('汉字');
+}
+
+/* ---------- 拼音：对齐到每个字 ---------- */
+
+const sylOf = ch => [...new Set([...(readings.get(ch) || []), usual.get(ch)].filter(Boolean).map(bare))];
+function align(word, py) {
+  const cs = [...word].filter(c => HAN.test(c));
+  const s = latin(py).toLowerCase().replace(/[^\p{L}]/gu, '').normalize('NFC');
+  const b = [...s].map(x => bare(x)).join('');
+  const go = (i, at) => {
+    if (i === cs.length) return at === s.length ? [] : null;
+    for (const y of sylOf(cs[i]).sort((x, z) => z.length - x.length)) {
+      if (!b.startsWith(y, at)) continue;
+      const rest = go(i + 1, at + y.length);
+      if (rest) return [s.slice(at, at + y.length), ...rest];
+    }
+    if (cs[i] === '儿' && b[at] === 'r') { const rest = go(i + 1, at + 1); if (rest) return ['r', ...rest]; }
+    return null;
+  };
+  return b.length === s.length ? go(0, 0) : null;
+}
+const pinyinOf = new Map(); // 词 → 每字读音
+const reads = (ch, list) => { for (const p of list) if (toned(p)) addReading(ch, p); };
+
+for (const [w, list] of compounds) {
+  for (const c of list) {
+    c.a = align(w, c.p);
+    if (c.a && !pinyinOf.has(w)) pinyinOf.set(w, c.a);
+  }
+}
+for (const r of idioms) {
+  const w = r.word, cs = [...w].filter(c => HAN.test(c));
+  if (pinyinOf.has(w)) continue;
+  let a = align(w, r.pinyin);
+  if (!a) { // 个别音节有误或缺漏：只有一个读音的字可以直接改正
+    const p = latin(r.pinyin).split(/[ ，,、]+/).filter(Boolean);
+    a = cs.map((c, i) => {
+      if (p.length === cs.length && sylOf(c).includes(bare(p[i]))) return p[i];
+      return readings.get(c)?.length === 1 ? readings.get(c)[0] : null;
+    });
+    count(a.every(Boolean) ? '改正成语拼音' : '去掉成语拼音');
+    if (!a.every(Boolean)) a = null;
+  }
+  if (a) pinyinOf.set(w, a);
+}
+// 其他词：借用已知的词，再看是不是只有一个读音。拿不准就不标
+function guess(w) {
+  const cs = [...w].filter(c => HAN.test(c));
+  const out = cs.map(c => (readings.get(c)?.length === 1 && !entries.get(c)?.c?.rare ? readings.get(c)[0] : null));
+  const s = cs.join('');
+  for (let n = Math.min(4, cs.length - 1); n > 1; n--) for (let i = 0; i + n <= cs.length; i++) {
+    if (!out.slice(i, i + n).includes(null)) continue;
+    const a = pinyinOf.get(cs.slice(i, i + n).join(''));
+    if (a && a.length === n) a.forEach((p, k) => { if (!out[i + k] && toned(p)) out[i + k] = p; });
+  }
+  return s && out.every(Boolean) ? out : null;
+}
+
+/* ---------- 词语、成语、歇后语 ---------- */
+
+const senses = s => {
+  const t = tidy(s.replace(/(?<=")\?|\?(?=[\u4e00-\u9fff]*")/g, '□'));
+  return t.split(/\s*(?:\n|^)\s*\d{1,2}[.·]\s*/).flatMap(x => (/[①②]/.test(x) ? x.split(/[①-⑳]/) : [x]))
+    .map(x => quotes(x.replace(/\s*\n\s*/g, ' ').trim())).filter(x => x && x !== '无');
+};
+const modern = new Set(), rich = new Set();
+
+for (const r of idioms) {
+  const w = r.word.replace(/,/g, '，').trim();
+  const i = { s: senses(r.explanation) };
+  if (r.derivation && r.derivation !== '无') i.d = text(r.derivation);
+  if (r.example && r.example !== '无') {
+    const [x, from] = text(r.example).split('★');
+    i.x = from ? [x.trim(), from.trim()] : [x.trim()];
+  }
+  if (i.d && i.x) rich.add(w);
+  entry(w).i = i;
+  count('成语');
+}
+
+const KEEP = { '卡拉ok': '卡拉OK', '阿q': '阿Q', '阿q正传': '阿Q正传' };
+const squash = s => s.replace(/[^\p{Script=Han}]/gu, '');
+for (const r of words) {
+  let w = r.ci.trim(), note = '';
+  const m = w.match(/^(.+?)[(（](.*)[)）]$/);
+  if (m) { w = m[1]; if (/\d/.test(m[2])) note = `（${m[2].replace(/\s/g, '').replace('-', '—').replace(/—$/, '— ')}）`; }
+  w = (KEEP[w] || w).replace(/,|﹐/g, '，').replace(/\u3000| /g, '');
+  if (!KEEP[r.ci] && !/^[\p{Script=Han}〇，、；：·…！？“”《》]+$/u.test(w)) { count('剔除残缺词头'); continue; }
+  if ([...w].length < 2) { count('剔除残缺词头'); continue; }
+  const s = senses(r.explanation).map(x => x.replaceAll(`亦作“${w}”。`, '').trim()).filter(Boolean);
+  if (!s.length) { count('没有释义的词'); continue; }
+  if (note) s[0] = note + s[0];
+  if (!/^\s*1\./.test(r.explanation)) modern.add(w);
+  const e = entry(w);
+  if (e.i) { // 成语库里已有的解释不重复
+    const have = new Set(squash(e.i.s.join('') + w));
+    const fresh = s.filter(x => { const q = [...squash(x.replace(/(语本|语出|典出|见)《.*$/, ''))]; return q.length > 3 && !/^见“/.test(x) && q.filter(c => !have.has(c)).length / q.length > 0.45; });
+    if (!fresh.length) continue;
+    s.splice(0, s.length, ...fresh);
+  }
+  if (e.w) { e.w.s.push(...s.filter(x => !e.w.s.includes(x))); continue; }
+  e.w = { s };
+  count('词语');
+}
+
+// 字典正文里带拼音的词：补拼音和英文，词库没有的词连同释义一起收
+for (const [w, list] of compounds) {
+  const e = entry(w);
+  const en = [], s = [];
+  for (const c of list) for (const g of numbered(c.body)) {
+    let [first, ...rest] = g;
+    const m = first.match(/^\[([A-Za-z(][^\]]*)\]\s*(?:\[.\])?：?\s*/);
+    if (m) { if (en.length < 3) en.push(m[1].split(';')[0].replace(/╠/g, '--').trim()); first = first.slice(m[0].length); }
+    first = first.replace(/^\[.\]：?/, '');
+    if (first) s.push(text(first) + (rest.length ? '\n' + rest.map(text).join('\n') : ''));
+  }
+  if (!e.i && !e.w) {
+    if (!s.length) { if (!Object.keys(e).length) entries.delete(w); continue; }
+    e.w = { s };
+    count('从字典正文补的词');
+  }
+  if (en.length) e.e = [...new Set(en)].join('; ');
+}
+
+for (const r of sayings) {
+  const w = r.riddle.trim().replace(/,/g, '，');
+  const e = entry(w);
+  e.x = [...new Set([...(e.x || []), ...r.answer.split(/[；;]/).map(x => x.trim().replace(/[，。]$/, '')).filter(Boolean)])];
+}
+count('歇后语', [...entries.values()].filter(e => e.x).length);
+
+for (const [w, e] of entries) {
+  if ([...w].length === 1 || (!e.i && !e.w)) continue;
+  const a = pinyinOf.get(w) || guess(w);
+  if (a) { e.p = a.join(' '); count('有拼音的词'); } else count('没标拼音的词');
+}
+
+/* ---------- 输出 ---------- */
+
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const keys = [...entries.keys()].sort(cmp);
+const BASIC = '的一是不了在人有我他这个们中来上大为和国地到以说时要就出会可也你对生能而子那得于着下自之年过发后作里用道行所然家种事成方多经么去法学如都同现当没动面起看定天分还进好小部其些主样理心她本前开但因只从想实';
+const family = new Map(); // 含有某字的词有多少，用来排序
+for (const k of keys) if (k.length > 1) for (const c of new Set(k)) family.set(c, (family.get(c) || 0) + 1);
+// 常用程度 0-99
+function score(k, e) {
+  if (e.c) return Math.min(99, (e.c.rare ? 5 : 40) + Math.round(4 * Math.log2(1 + (family.get(k) || 0))) + (BASIC.includes(k) ? 15 : 0));
+  let n = 1;
+  if (compounds.has(k)) n += 4;
+  if (modern.has(k)) n += 3;
+  if (e.i) n += rich.has(k) ? 4 : 2;
+  if (e.w && e.w.s.length > 2) n += 1;
+  return Math.min(9, n) * 10;
+}
+const kind = e => (e.c ? 'c' : e.i ? 'i' : e.w ? 'w' : 'x');
+// 词的无调读音：每个字都是首选读音时为空，不确定时为 ?
+const spell = (k, e) => {
+  if ([...k].length === 1) return '';
+  if (!e.p) return '?';
+  const p = e.p.split(' ').map(bare), cs = [...k].filter(c => HAN.test(c));
+  return cs.every((c, i) => p[i] === bare(readings.get(c)?.[0] || usual.get(c) || '')) ? '' : p.join(' ');
+};
+// 每行：词、类别（c 字 i 成语 w 词 x 歇后语）和常用程度、读音、歇后语的谜底
+const list = keys.map(k => {
+  const e = entries.get(k);
+  return `${k}\t${kind(e)}${score(k, e)}\t${spell(k, e)}${e.x ? '\t' + e.x.join('；') : ''}`.trimEnd();
+}).join('\n');
+// 每个字的无调读音，供拼音搜索
+const inUse = new Set(keys.flatMap(k => [...k]));
+const pinyin = {};
+for (const ch of inUse) if (HAN.test(ch)) {
+  const s = [...new Set([...(readings.get(ch) || []).map(bare), bare(usual.get(ch) || '')].filter(Boolean))];
+  if (s.length) pinyin[ch] = s.join(' ');
+}
+const helper = JSON.stringify({ pinyin, simple });
+
+const out = path.join(ROOT, 'data');
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(path.join(out, 's'), { recursive: true });
+const hash = crypto.createHash('sha256').update(list).update(helper);
+const starts = [];
+let buf = [], size = 0, first = null, total = 0;
+const flush = () => {
+  if (!buf.length) return;
+  const t = '{' + buf.join(',\n') + '}';
+  hash.update(t);
+  total += Buffer.byteLength(t);
+  fs.writeFileSync(path.join(out, 's', starts.length + '.json'), t);
+  starts.push(first);
+  buf = []; size = 0;
+};
+for (const k of keys) {
+  const s = JSON.stringify(k) + ':' + JSON.stringify(entries.get(k));
+  if (size && size + s.length > SHARD_CHARS) flush();
+  if (!buf.length) first = k;
+  buf.push(s); size += s.length;
+}
+flush();
+fs.writeFileSync(path.join(out, 'words.txt'), list);
+fs.writeFileSync(path.join(out, 'pinyin.json'), helper);
+const version = hash.digest('hex').slice(0, 10);
+fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ version, words: keys.length, mb: Math.round((total + Buffer.byteLength(list) + Buffer.byteLength(helper)) / 1e6), starts }));
+console.log({ version, entries: keys.length, shards: starts.length, mb: (total / 1e6).toFixed(1), list: Buffer.byteLength(list), helper: helper.length });
+console.log(stats);
+
+if (process.env.DEBUG) {
+  const no = keys.filter(k => [...k].length > 1 && !entries.get(k).p && !entries.get(k).x);
+  console.log('无拼音，常用', no.filter(k => score(k, entries.get(k)) >= 50).length, no.filter(k => score(k, entries.get(k)) >= 50).slice(0, 4000).filter((_, i) => i % 60 === 0).join(' '));
+  console.log('无拼音，其他', no.filter((_, i) => i % 2500 === 0).join(' '));
+  const n = {}; for (const k of no) for (const c of k) if (readings.get(c)?.length !== 1) n[c] = (n[c] || 0) + 1;
+  console.log(Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 80).map(([c, x]) => c + x + (readings.get(c) || '')).join(' '));
+}

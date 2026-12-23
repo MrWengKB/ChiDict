@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- GA-START: Google Analytics (removed from Play AAB and children's Android apps) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LVJJ4GY9FC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    window['ga-disable-' + (location.hostname.endsWith('mrwengkb.com') ? 'G-LVJJ4GY9FC' : 'G-LTPG53P95H')] = true;
+    gtag('config', 'G-LVJJ4GY9FC');
+  </script>
+  <!-- GA-END -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>说明与来源 · 汉语词典</title>
+  <meta name="description" content="汉语词典 ChiDict 的数据来源、整理方法和安装说明。">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f7f5f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181414" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-title" content="汉语词典">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body>
+  <header><a class="brand" href="./">汉语词典</a></header>
+  <main class="about">
+    <h1>说明与来源</h1>
+    <h2>安装成应用</h2>
+    <p>汉语词典可以放到手机或电脑桌面，断网也能查。Chrome 或 Edge：点查询页底部的“安装应用”。iPhone 或 iPad：在 Safari 的分享菜单里选“添加到主屏幕”。安装后第一次联网打开时，会把整部词典保存到本机。</p>
+    <h2>数据来源</h2>
+    <p>字、词、成语、歇后语都来自 <a href="https://github.com/pwxcoo/chinese-xinhua">chinese-xinhua</a>。这个项目的作者从多个网站收集整理了这些内容，声明不作商业用途，如有侵权会删除。释义的著作权归原作者所有。本站同样免费，没有商业目的。</p>
+    <p>繁简对照和生僻字读音的核对，用的是 Unicode 的汉字资料。</p>
+    <h2>整理时做了什么</h2>
+    <ul>
+      <li>原始数据丢了左引号，按上下文补回；补不回的，去掉多余的右引号。释义和例词之间丢失的冒号，能确定的也补上了。</li>
+      <li>一部分生僻字的字头是乱码，释义属于另一个字。读音对不上的已经剔除。</li>
+      <li>大部分词语原本没有拼音。只在能确定读音时标注，拿不准的多音字不标。</li>
+      <li>汉字详细释义里夹着的词语，单独列成了词条。</li>
+    </ul>
+    <h2>请留意</h2>
+    <p>程序整理难免有错，少数引号、冒号的位置或生僻字可能不对，个别释义的说法也比较旧。写作、教学等场合，请以正式出版的词典为准。</p>
+  </main>
+</body>
+</html>
