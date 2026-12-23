@@ -104,7 +104,8 @@ function label(list) {
     if (out.length && (tight || glue)) out[out.length - 1] += v; else out.push(v);
     glue = tight;
   }
-  return out.length ? `（${out.join('、').replace(/[和或、]$/, '')}）` : '';
+  const text = out.join('、').replace(/(用[于於]|尤指|特指)、/g, '$1').replace(/(和|或|、|主要用[于於])$/, '');
+  return text ? `（${text}）` : '';
 }
 
 /* ---------- 模板和标记 ---------- */

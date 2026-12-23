@@ -428,9 +428,33 @@ function placeTone(s) { // goū → gōu
   const at = /[ae]/.test(b) ? b.search(/[ae]/) : b.includes('ou') ? b.indexOf('o') : Math.max(...[...'iouü'].map(v => b.lastIndexOf(v)));
   return at < 0 ? s : b.slice(0, at) + MARKS[b[at]][tone] + b.slice(at + 1);
 }
-const wikiNew = new Map(), wikiPinyin = new Map(), credit = new Map();
+const updated = new Set(), wikiNew = new Map(), wikiPinyin = new Map(), credit = new Map();
 const thank = (k, r, what) => { if (!credit.has(k)) credit.set(k, [r.t, new Set()]); credit.get(k)[1].add(what); };
 const keyOf = r => (entries.has(r.t) ? r.t : r.k);
+// 两边都有释义的普通词：现代释义在前，旧释义里说法不同的留在后面；方言、古语和地名义项排在最后
+const LATE = /^（[^）]*(?:[^官国]话|[粤吴闽湘赣晋平]语|闽南语|闽东语|闽北语|莆仙语|客家语|方言|古语|古旧|古典|文言|废弃|弃用|过时|罕用|书面|～)[^）]*）/;
+const POINTER = /^(?:（[^）]*）)?(?:同|见|参见|即)?[“「]?[^，。；]{1,12}[”」]?(?:的)?(?:同义词|近义词|异体|另一种写法|另一种说法)|^同[^，。；]{1,12}。$/;
+const DROP = { // 旧释义已经不对，不再显示
+  手机: /话筒/, 同性恋: /心理变态/,
+};
+const OLD_FIRST = new Set(['小区']); // Wiktionary 的释义反而偏，保留旧释义在前
+const core = s => s.split('\n')[0].replace(/^（[^）]*）/, '').replace(/^(?:比喻|形容|谓|指)/, '').replace(/[^\p{Script=Han}]/gu, '');
+function alike(a, b) { // 旧释义 a 的意思是否已包含在 b 里
+  a = core(a); b = core(b);
+  if (!a || b.includes(a)) return true;
+  if (a.length > 40) return false;
+  const have = new Set(b), hit = [...new Set(a)].filter(c => have.has(c)).length;
+  return hit / new Set(a).size >= 0.75;
+}
+function modernFirst(k, old, fresh) {
+  old = old.filter(x => !DROP[k]?.test(x));
+  if (OLD_FIRST.has(k)) return old;
+  let now = fresh.filter(x => !LATE.test(x) && !POINTER.test(x));
+  if (now.every(x => /^（[^）]*比喻/.test(x))) now = []; // 只有比喻义时，本义仍在前
+  const late = fresh.filter(x => !now.includes(x));
+  const kept = old.filter(x => !now.some(y => alike(x, y)));
+  return [...now, ...kept, ...late.filter(x => !kept.some(y => alike(x, y)))];
+}
 const oneSyllable = p => syllables.has(bare(p));
 
 for (const r of wiki) if ([...r.k].length === 1) {
@@ -454,6 +478,17 @@ for (const r of wiki) if ([...r.k].length === 1) {
   thank(r.k, r, '释义');
   count('Wiktionary 新字');
 }
+for (const [k, e] of entries) if (e.w) { // 原数据第六条以后的释义粘在第五条后面，拆开
+  const s = e.w.s.flatMap((x, i) => {
+    const out = [];
+    for (let n = i + 2; ; n++) {
+      const at = x.indexOf(` ${n}.`);
+      if (at < 1 || i !== e.w.s.length - 1) { out.push(x); return out; }
+      out.push(x.slice(0, at).trim()); x = x.slice(at + ` ${n}.`.length).trim();
+    }
+  }).filter(Boolean);
+  if (s.length !== e.w.s.length) { e.w.s = s; count('拆开粘连的释义'); }
+}
 for (const r of wiki) if ([...r.k].length > 1) {
   const k = keyOf(r), old = entries.get(k);
   if (r.m[0] && !wikiPinyin.has(k)) {
@@ -470,6 +505,14 @@ for (const r of wiki) if ([...r.k].length > 1) {
     const have = entries.get(k).w || entries.get(k).i;
     have.s.push(...r.r.flatMap(g => g.s.map(x => x.join('\n'))).filter(x => !have.s.includes(x)));
     thank(k, r, '释义');
+  }
+  else if (old?.w && !old.i && r.r.length && r.m.length) {
+    const s = modernFirst(k, old.w.s, r.r.flatMap(g => g.s.map(x => x.join('\n'))));
+    if (s.length && s.join() !== old.w.s.join()) {
+      if (s[0] !== old.w.s[0]) { updated.add(k); count('现代释义在前'); } else count('补在旧释义后');
+      old.w.s = s;
+      thank(k, r, '释义');
+    }
   }
   const e = entries.get(k);
   if (e && (e.i || e.w) && !e.e && r.e.length) { e.e = r.e.slice(0, 3).join('; '); thank(k, r, '英文'); count('Wiktionary 补英文'); }
@@ -509,6 +552,7 @@ function score(k, e) {
   let n = 1;
   if (compounds.has(k)) n += 4;
   if (modern.has(k)) n += 3;
+  if (updated.has(k)) n += 2;
   if (e.i) n += rich.has(k) ? 4 : 2;
   if (e.w && e.w.s.length > 2) n += 1;
   return Math.min(9, n) * 10;

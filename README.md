@@ -32,7 +32,7 @@ node tools/wiktionary.mjs ~/Downloads/zhwiktionary-latest-pages-articles.xml ~/D
 node tools/build.mjs ~/Downloads/chinese-xinhua/data ~/Downloads/zhwiktionary-chinese.json
 ```
 
-合并规则：chinese-xinhua 已有的内容不变；Wiktionary 只补充缺少的词条，以及空着的拼音和英文。没有中文释义的页面、其他语言、词源、翻译都不收。
+合并规则：两边都有的普通词，Wiktionary 的现代释义在前，chinese-xinhua 里说法不同的释义留在后面，意思重复或已经过时的不再显示；方言、古语、书面语的新义项排在最后。成语和单字保留 chinese-xinhua 的释义。缺少的词条、拼音和英文由 Wiktionary 补上。没有中文释义的页面、其他语言、词源、翻译都不收。
 
 ## 来源
 
