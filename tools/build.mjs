@@ -428,7 +428,8 @@ function placeTone(s) { // goū → gōu
   const at = /[ae]/.test(b) ? b.search(/[ae]/) : b.includes('ou') ? b.indexOf('o') : Math.max(...[...'iouü'].map(v => b.lastIndexOf(v)));
   return at < 0 ? s : b.slice(0, at) + MARKS[b[at]][tone] + b.slice(at + 1);
 }
-const updated = new Set(), wikiNew = new Map(), wikiPinyin = new Map(), credit = new Map();
+const inExample = r => r.r.some(g => g.s.some(x => x.length > 1)); // 带例句的多为常用词
+const updated = new Map(), wikiNew = new Map(), wikiPinyin = new Map(), credit = new Map();
 const thank = (k, r, what) => { if (!credit.has(k)) credit.set(k, [r.t, new Set()]); credit.get(k)[1].add(what); };
 const keyOf = r => (entries.has(r.t) ? r.t : r.k);
 // 两边都有释义的普通词：现代释义在前，旧释义里说法不同的留在后面；方言、古语和地名义项排在最后
@@ -509,7 +510,7 @@ for (const r of wiki) if ([...r.k].length > 1) {
   else if (old?.w && !old.i && r.r.length && r.m.length) {
     const s = modernFirst(k, old.w.s, r.r.flatMap(g => g.s.map(x => x.join('\n'))));
     if (s.length && s.join() !== old.w.s.join()) {
-      if (s[0] !== old.w.s[0]) { updated.add(k); count('现代释义在前'); } else count('补在旧释义后');
+      if (s[0] !== old.w.s[0]) { updated.set(k, inExample(r)); count('现代释义在前'); } else count('补在旧释义后');
       old.w.s = s;
       thank(k, r, '释义');
     }
@@ -547,7 +548,7 @@ function score(k, e) {
   if (e.c) return Math.min(99, (e.c.rare ? 5 : 40) + Math.round(4 * Math.log2(1 + (family.get(k) || 0))) + (BASIC.includes(k) ? 15 : 0));
   if (wikiNew.has(k)) { // 新并入的词：有英文对应的多为常用词；只有方言读音的排最后
     const r = wikiNew.get(k);
-    return r.m.length ? 20 + (r.e.length ? 20 : 0) + (r.r[0].s.length > 1 ? 5 : 0) + (r.y ? 10 : 0) : 2;
+    return r.m.length ? 20 + (r.e.length ? 30 : 0) + (inExample(r) ? 20 : 0) + (r.r[0].s.length > 1 ? 5 : 0) + (r.y ? 10 : 0) : 2;
   }
   let n = 1;
   if (compounds.has(k)) n += 4;
@@ -555,7 +556,7 @@ function score(k, e) {
   if (updated.has(k)) n += 2;
   if (e.i) n += rich.has(k) ? 4 : 2;
   if (e.w && e.w.s.length > 2) n += 1;
-  return Math.min(9, n) * 10;
+  return Math.min(99, Math.min(9, n) * 10 + (e.e ? 5 : 0) + (updated.get(k) ? 15 : 0));
 }
 const kind = e => (e.c ? 'c' : e.i ? 'i' : e.w ? 'w' : 'x');
 // 词的无调读音：每个字都是首选读音时为空，不确定时为 ?
