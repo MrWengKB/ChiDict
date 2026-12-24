@@ -600,14 +600,10 @@ function glosses(s, word) {
 const unmark = s => s.replace(/[：。]/g, ''), judged = new Map();
 for (const l of fs.readFileSync(new URL('./idiom-glosses.tsv', import.meta.url), 'utf8').split('\n')) {
   if (!l || l[0] === '#') continue;
-  const [w, s] = l.split('\t');
+  const [w, s, fix] = l.split('\t'); // 第三列：原句有错，改成这样
   if (!judged.has(w)) judged.set(w, new Map());
-  judged.get(w).set(unmark(s), s.replace(/。$/, ''));
+  judged.get(w).set(unmark(s), (fix || s).replace(/。$/, ''));
 }
-const EDIT = { // 个别释义的原文标点有误，照 Kevin 指出的改
-  不得要领: ['“要古腰”字；', '要：古“腰”字；'],
-  '中流失舟，一壶千金': ['匏一种瓜', '匏，一种瓜'],
-};
 const used = new Set();
 const byHand = (s, k) => !judged.has(k) ? s : s.match(/[^。]*。?/g).map(x => {
   const y = x && judged.get(k).get(unmark(x));
@@ -618,7 +614,7 @@ const byHand = (s, k) => !judged.has(k) ? s : s.match(/[^。]*。?/g).map(x => {
 for (const [k, e] of entries) if (e.i && !wikiNew.has(k)) e.i.s = e.i.s.map(s => {
   const out = byHand(glosses(s, k), k);
   if (out !== s) count('补成语单字释义的冒号');
-  return EDIT[k] ? out.replace(...EDIT[k]) : out;
+  return out;
 });
 for (const [k, m] of judged) for (const s of m.keys()) if (!used.has(k + s)) count('人工清单里没有对上的句子');
 if (process.env.UNSURE) { // 供人工检查：没有改的、靠推断改的
