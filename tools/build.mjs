@@ -596,13 +596,29 @@ function glosses(s, word) {
   }
   return changed ? cut.join('') : s;
 }
+// 程序分不清的，照人工逐条判定的清单
+const unmark = s => s.replace(/[：。]/g, ''), judged = new Map();
+for (const l of fs.readFileSync(new URL('./idiom-glosses.tsv', import.meta.url), 'utf8').split('\n')) {
+  if (!l || l[0] === '#') continue;
+  const [w, s] = l.split('\t');
+  if (!judged.has(w)) judged.set(w, new Map());
+  judged.get(w).set(unmark(s), s.replace(/。$/, ''));
+}
+const used = new Set();
+const byHand = (s, k) => !judged.has(k) ? s : s.match(/[^。]*。?/g).map(x => {
+  const y = x && judged.get(k).get(unmark(x));
+  if (!y) return x;
+  used.add(k + unmark(x));
+  return y + (x.endsWith('。') ? '。' : '');
+}).join('');
 for (const [k, e] of entries) if (e.i && !wikiNew.has(k)) e.i.s = e.i.s.map(s => {
-  const out = glosses(s, k);
+  const out = byHand(glosses(s, k), k);
   if (out !== s) count('补成语单字释义的冒号');
   return out;
 });
+for (const [k, m] of judged) for (const s of m.keys()) if (!used.has(k + s)) count('人工清单里没有对上的句子');
 if (process.env.UNSURE) { // 供人工检查：没有改的、靠推断改的
-  fs.writeFileSync(process.env.UNSURE, unsure.map(x => x.join('\t')).join('\n'));
+  fs.writeFileSync(process.env.UNSURE, unsure.filter(x => !judged.has(x[0])).map(x => x.join('\t')).join('\n'));
   fs.writeFileSync(process.env.UNSURE + '.guessed', guessed.map(x => x.join('\t')).join('\n'));
 }
 
