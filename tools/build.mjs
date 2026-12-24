@@ -63,7 +63,7 @@ function tidy(s) {
 /* ---------- 读入 ---------- */
 
 // 原始数据删冒号和左引号时按字节删，连带删坏了一些字（见 restore.mjs）
-const mended = Object.fromEntries(['word', 'idiom', 'ci'].map(f => [f, restoreText(fs.readFileSync(path.join(src, f + '.json'), 'utf8'), () => count('还原被毁的字'), f === 'ci')]));
+const mended = Object.fromEntries(['word', 'idiom', 'ci'].map(f => [f, restoreText(fs.readFileSync(path.join(src, f + '.json'), 'utf8'), () => count('还原被毁的字'), f)]));
 const heads = JSON.parse(mended.idiom);
 const renamed = restoreIdioms(heads, usual, s => bare(s.toLowerCase()));
 mended.idiom = JSON.stringify(heads);

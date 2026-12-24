@@ -1,5 +1,4 @@
-{"片瓦不留":{"i":{"s":["形容房屋全部毁坏。同“片瓦无存”。"],"d":"明·冯梦龙《喻世明言》第一卷：“那婆子被蒋家打得个片瓦不留，婆子安身不牢，也搬在隔县去了。”"},"p":"piàn wǎ bù liú"},
-"片瓦无存":{"i":{"s":["一块瓦都没有了。形容房屋全部毁坏。"],"d":"《明史·五行志一》：“贵州暴雪，形如土砖，民居片瓦无存者。”","x":["疯僧，你就把相府烧个～，我也要把你解到有司衙门，打你八十竹棍，方出我胸中之气。","《济公全传》第十九回"]},"e":"not a single tile remains; be razed to the ground","p":"piàn wǎ wú cún"},
+{"片瓦无存":{"i":{"s":["一块瓦都没有了。形容房屋全部毁坏。"],"d":"《明史·五行志一》：“贵州暴雪，形如土砖，民居片瓦无存者。”","x":["疯僧，你就把相府烧个～，我也要把你解到有司衙门，打你八十竹棍，方出我胸中之气。","《济公全传》第十九回"]},"e":"not a single tile remains; be razed to the ground","p":"piàn wǎ wú cún"},
 "片甲":{"w":{"s":["一片鳞甲。比喻稀少。","一副铠甲。指一兵一将。"]},"e":"a armour; a piece of scales and shells it means rare","p":"piàn jiǎ"},
 "片甲不回":{"i":{"s":["一个士兵也没回来。形容全军覆没。"],"d":"元·无名氏《黄鹤楼》第一折贫道：“祭风，周瑜举火，黄盖诈降，烧曹兵八十三万，片甲不回。”","x":["西岐异人甚多，无怪屡次征伐，俱是～，无能取胜。","明·许仲琳《封神演义》第五十七回"]},"e":"not a single armoured warrior returns","p":"piàn jiǎ bù huí"},
 "片甲不存":{"i":{"s":["一片铠甲都没保存下来。形容全军覆没。"],"d":"元·无名氏《黄鹤楼》第一折贫道：“祭风，周瑜举火，黄盖诈降，烧曹兵八十三万，片甲不回。”","x":["乘其不备，人衔枚，马摘辔，暗劫营寨，杀彼～，方知我等利害。（明·许仲琳《封神演义》第二回）"]},"p":"piàn jiǎ bù cún"},
@@ -593,4 +592,6 @@
 "牛河":{"w":{"s":["beef chow fun (Cantonese dish made from stir-frying beef and hor fun)","(Hong Kong Cantonese, chiefly bus spotting jargon, humorous) to go for a ride (especially a bus ride)"]},"p":"niú hé"},
 "牛油":{"w":{"s":["奶油。","牛身上的脂肪。","牛脂的俗称。熬煮牛的内脏脂肪所得的油脂，可供食用，也是制肥皂和脂肪酸的重要原料。"]},"p":"niú yóu"},
 "牛油果":{"w":{"s":["鳄梨。"]},"p":"niú yóu guǒ"},
-"牛油果树果脂":{"w":{"s":["shea butter"]},"p":"niú yóu guǒ shù guǒ zhī"}}
+"牛油果树果脂":{"w":{"s":["shea butter"]},"p":"niú yóu guǒ shù guǒ zhī"},
+"牛油果精华":{"w":{"s":["shea butter"]},"p":"niú yóu guǒ jīng huá"},
+"牛油树脂":{"w":{"s":["shea butter"]},"p":"niú yóu shù zhī"}}
