@@ -8,7 +8,7 @@ const DATA = 'chidict-data-';
 const ENGLISH = 'chidict-en-';
 const TIMEOUT_MS = 3000;
 const FILES = ['./', 'about.html', 'style.css', 'js/app.js', 'data/index.json', 'en/index.json',
-  'manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'manifest.webmanifest', 'favicon.svg?v=2', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/apple-touch-icon.png?v=2', 'icons/icon-512-maskable.png?v=2'];
 
 // 汉语部分和英汉部分各有版本，分开缓存
 const prefix = url => (new URL(url).pathname.includes('/en/') ? ENGLISH : DATA);
