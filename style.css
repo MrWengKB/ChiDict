@@ -133,6 +133,12 @@ details { margin-top: 2.2rem; padding-top: .8rem; border-top: 1px solid var(--li
 summary { padding: .3rem 0; font-weight: 600; cursor: pointer; }
 .count { margin-left: .5rem; font-weight: 400; font-size: .9375rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+.trans .gloss { margin: 0; color: var(--muted); }
+.say { font-size: .875rem; color: var(--muted); }
+.words .say { margin-left: .25rem; }
+article .out { margin: 1.5rem 0 0; font-size: .9375rem; }
+.pinyin-hits { margin-top: 3rem; border-top: 1px solid var(--line); scroll-margin-top: 5rem; }
+
 .group { margin-top: 2.2rem; }
 .words, .sayings { margin: 0; padding: 0; list-style: none; }
 .words { display: flex; flex-wrap: wrap; gap: .1rem 1.3rem; }

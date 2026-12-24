@@ -14,7 +14,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>汉语词典 ChiDict</title>
-  <meta name="description" content="免费汉语词典，收汉字、词语、成语、歇后语四十二万条，可用汉字、拼音、简拼查询，可离线使用。">
+  <meta name="description" content="免费汉语词典，收汉字、词语、成语、歇后语四十二万条，可用汉字、拼音、简拼、英文查询，可离线使用。">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#f7f5f5" media="(prefers-color-scheme: light)">
@@ -27,8 +27,8 @@
   <header>
     <a class="brand" href="#">汉语词典</a>
     <form id="search" role="search" autocomplete="off">
-      <label class="hide" for="q">输入汉字、词语或拼音</label>
-      <input id="q" type="search" placeholder="汉字、词语或拼音" autocomplete="off" autocapitalize="none"
+      <label class="hide" for="q">输入汉字、词语、拼音或英文</label>
+      <input id="q" type="search" placeholder="汉字、拼音或英文" autocomplete="off" autocapitalize="none"
         autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus
         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
       <button type="submit">查询</button>
@@ -38,10 +38,11 @@
   <main id="page">
     <div class="home">
       <h1>查字、词、成语、歇后语</h1>
-      <p>共四十二万条。不会写可以用拼音，写了别字也能找到。</p>
+      <p>共四十二万条。不会写可以用拼音，写了别字也能找到，还可以输入英文查汉语。</p>
       <ul class="try">
         <li><a href="#%E8%A1%8C">行</a> <span>读音、释义、笔顺、古文例句</span></li>
         <li><a href="#yinhang">yinhang</a> <span>用拼音查“银行”</span></li>
+        <li><a href="#serendipity">serendipity</a> <span>用英文查汉语说法</span></li>
         <li><a href="#hstz">hstz</a> <span>用拼音首字母查“画蛇添足”</span></li>
         <li><a href="#%E8%BF%AB%E4%B8%8D%E6%80%A5%E5%BE%85">迫不急待</a> <span>写错了，提示“迫不及待”</span></li>
         <li><a href="#%E4%B8%80%3F%E4%B8%80%3F">一?一?</a> <span>用 ? 代替一个字，* 代替几个字</span></li>

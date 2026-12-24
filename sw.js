@@ -5,19 +5,23 @@
  */
 const CORE = 'chidict-core';
 const DATA = 'chidict-data-';
+const ENGLISH = 'chidict-en-';
 const TIMEOUT_MS = 3000;
-const FILES = ['./', 'about.html', 'style.css', 'js/app.js', 'data/index.json',
+const FILES = ['./', 'about.html', 'style.css', 'js/app.js', 'data/index.json', 'en/index.json',
   'manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
-const dataCache = v => DATA + v;
+// 汉语部分和英汉部分各有版本，分开缓存
+const prefix = url => (new URL(url).pathname.includes('/en/') ? ENGLISH : DATA);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const core = await caches.open(CORE);
     await core.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
-    const { version } = await (await core.match('data/index.json')).json();
-    const data = await caches.open(dataCache(version));
-    for (const f of ['data/words.txt?v=', 'data/pinyin.json?v=']) if (!(await data.match(f + version))) await data.add(f + version);
+    for (const [dir, cache, files] of [['data', DATA, ['words.txt', 'pinyin.json']], ['en', ENGLISH, ['words.txt']]]) {
+      const { version } = await (await core.match(dir + '/index.json')).json();
+      const data = await caches.open(cache + version);
+      for (const f of files.map(f => `${dir}/${f}?v=${version}`)) if (!(await data.match(f))) await data.add(f);
+    }
     await self.skipWaiting();
   })());
 });
@@ -31,11 +35,11 @@ self.addEventListener('fetch', event => {
   const req = event.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   const v = url.searchParams.get('v');
-  event.respondWith(v && url.pathname.includes('/data/') ? cacheFirst(req, v) : networkFirst(event));
+  event.respondWith(v && /\/(data|en)\//.test(url.pathname) ? cacheFirst(req, v) : networkFirst(event));
 });
 
 async function cacheFirst(req, v) {
-  const cache = await caches.open(dataCache(v));
+  const cache = await caches.open(prefix(req.url) + v);
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await fetch(req);
@@ -48,7 +52,7 @@ async function networkFirst(event) {
   const net = fetch(req).then(async res => {
     if (res.ok) {
       const copy = res.clone();
-      if (req.url.endsWith('/data/index.json')) await dropOld(res.clone());
+      if (/\/(data|en)\/index\.json$/.test(req.url)) await dropOld(req.url, res.clone());
       await cache.put(req, copy);
     }
     return res;
@@ -61,9 +65,9 @@ async function networkFirst(event) {
 }
 
 // 新版词典替换旧版
-async function dropOld(res) {
-  const { version } = await res.json();
+async function dropOld(url, res) {
+  const { version } = await res.json(), mine = prefix(url);
   for (const k of await caches.keys()) {
-    if (k.startsWith(DATA) && k !== dataCache(version)) await caches.delete(k);
+    if (k.startsWith(mine) && k !== mine + version) await caches.delete(k);
   }
 }

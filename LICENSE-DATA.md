@@ -1,5 +1,7 @@
 # 数据许可
 
+`en/`（英汉部分）全部取自英文版 Wiktionary（含经 EnDict 整理的词形数据，原出处同为 Wiktionary 等开放词典），以 CC BY-SA 4.0 提供：英文词条的汉语译词和汉语词条的英文释义，译词转为简体，页面地址是 `https://en.wiktionary.org/wiki/` 加英文词。
+
 `data/` 里的内容有三个来源，许可不同。
 
 ## 中文版 Wiktionary（维基词典）
