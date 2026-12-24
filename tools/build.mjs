@@ -9,7 +9,7 @@
  * 原始数据请放在本文件夹之外：这里的一切都会发布到网站上。
  */
 import { restoreZhu, READING } from './zhu.mjs';
-import { restoreText, restoreWords, restoreIdioms, restoreNames } from './restore.mjs';
+import { restoreText, restoreWords, restoreIdioms, restoreNames, respell, MISSPELT } from './restore.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -66,9 +66,10 @@ function tidy(s) {
 const mended = Object.fromEntries(['word', 'idiom', 'ci'].map(f => [f, restoreText(fs.readFileSync(path.join(src, f + '.json'), 'utf8'), () => count('还原被毁的字'), f)]));
 const heads = JSON.parse(mended.idiom);
 const renamed = restoreIdioms(heads, usual, s => bare(s.toLowerCase()));
-mended.idiom = JSON.stringify(heads);
+mended.idiom = JSON.stringify(heads.filter(r => !MISSPELT.has(r.word)));
+mended.ci = JSON.stringify(JSON.parse(mended.ci).filter(r => !MISSPELT.has(r.ci)));
 count('还原被毁的成语词头', renamed.length);
-for (const f in mended) mended[f] = restoreZhu(restoreNames(mended[f], renamed));
+for (const f in mended) mended[f] = respell(restoreZhu(restoreNames(mended[f], renamed)));
 const chars = JSON.parse(mended.word), idioms = JSON.parse(mended.idiom), words = JSON.parse(mended.ci), sayings = read('xiehouyu');
 restoreWords(words);
 const known = new Set([...idioms.map(r => r.word), ...words.map(r => r.ci), ...chars.map(r => r.word)]);

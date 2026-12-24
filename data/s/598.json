@@ -1,7 +1,4 @@
-{"车铃":{"w":{"s":["bell on a bicycle or pedicab"]},"p":"chē líng"},
-"车长":{"w":{"s":["conductor; guard (on a train); driver (of a bus)","length of a vehicle"]},"p":"chē zhǎng"},
-"车门":{"w":{"s":["车上供上、下车的门","专供车马进出的旁门"]},"e":"doors of a vehicle; side door","p":"chē mén"},
-"车间":{"w":{"s":["企业完成某工序或单独生产某种产品的单位\n机工车间\n铸工车间\n车口，车口儿\nchēkǒu，chēkǒur\n[corner for parking rickshas and/or pedicabs] [方]：出租车固定停放处"]},"e":"shop","p":"chē jiān"},
+{"车间":{"w":{"s":["企业完成某工序或单独生产某种产品的单位\n机工车间\n铸工车间\n车口，车口儿\nchēkǒu，chēkǒur\n[corner for parking rickshas and/or pedicabs] [方]：出租车固定停放处"]},"e":"shop","p":"chē jiān"},
 "车闸":{"w":{"s":["brake (of a car, bicycle, etc.)"]},"p":"chē zhá"},
 "车队":{"w":{"s":["在统一控制下进行活动的汽车队\n在同一地区经营的三个独立的出租车队","一队汽车\n总理的车队过去了"]},"e":"convey; motorcade","p":"chē duì"},
 "车阵":{"w":{"s":["众多车辆行进中所形成的车流。"]},"p":"chē zhèn"},
@@ -649,4 +646,10 @@
 "转账":{"w":{"s":["to transfer money from or into a bank account; to do a money transfer"]},"p":"zhuǎn zhàng"},
 "转账卡":{"w":{"s":["debit card"]},"p":"zhuǎn zhàng kǎ"},
 "转货":{"w":{"s":["谓做买卖。"]},"p":"zhuǎn huò"},
-"转质":{"w":{"s":["把自己向地主租种的土地抵押给他人。"]},"p":"zhuǎn zhì"}}
+"转质":{"w":{"s":["把自己向地主租种的土地抵押给他人。"]},"p":"zhuǎn zhì"},
+"转贩":{"w":{"s":["辗转贩卖。"]}},
+"转贷":{"w":{"s":["(finance) to refinance"]},"p":"zhuǎn dài"},
+"转资":{"w":{"s":["迁改资格级别。"]}},
+"转赠":{"w":{"s":["把收到的礼物赠送给别人。"]},"p":"zhuǎn zèng"},
+"转跃":{"w":{"s":["滚转跳动。"]}},
+"转踅":{"w":{"s":["回旋缠绕。"]}}}

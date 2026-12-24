@@ -315,7 +315,7 @@
 "攻城塔":{"w":{"s":["belfry"]},"p":"gōng chéng tǎ"},
 "攻城战":{"w":{"s":["siege (prolonged military assault or a blockade of a city or fortress)"]},"p":"gōng chéng zhàn"},
 "攻城打援":{"w":{"s":["以攻城为诱饵，实则准备消灭来援之敌的作战方法"]},"e":"wipe out the supporting forces while taking the city","p":"gōng chéng dǎ yuán"},
-"攻城掠地":{"i":{"s":["掠：夺土地。同“攻城略地”。"]},"p":"gōng chéng lüě dì"},
+"攻城掠地":{"i":{"s":["掠：夺取。同“攻城略地”。"]},"p":"gōng chéng lüě dì"},
 "攻城槌":{"w":{"s":["battering ram"]},"p":"gōng chéng chuí"},
 "攻城武器":{"w":{"s":["siege engine"]},"p":"gōng chéng wǔ qì"},
 "攻城狮":{"w":{"s":["（网络俚语）“工程师”的另一种写法。"]},"p":"gōng chéng shī"},
