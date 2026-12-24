@@ -531,6 +531,81 @@ for (const [k, p, s, proper, t, from, word] of english) {
   if (a && a.some(toned)) englishPinyin.set(k, a.map(placeTone));
   count((word ? '英文译词' : '英文版汉语词条') + (proper ? ' 新专名' : ' 新词'));
 }
+/* ---------- 成语释义里的单字解释 ---------- */
+
+// 原始数据丢了被解释的字后面的冒号：“仅才能够；身自身；免避免。” → “仅：才能够；身：自身；免：避免。”
+// 只在能确定时补：开头的字词出自成语，后面确是对它的解释；拿不准的记下来，不改
+const isWord = s => entries.has(s) || compounds.has(s);
+const DEFINES = /^(?:指|古[代时人书印]|旧[指时称]|[本原]指|比喻|形容|表示|都是|都指|一种|(?:即|同|通)[“\p{Script=Han}]|[^，。；]{1,14}的(?:一种|意思|样子|别称|代称|简称|通称|并称)$|用[来以作])/u;
+const unsure = [], guessed = [];
+// 逐条看过推断的结果，下面这些是普通句子或原文残缺，不是单字解释
+const NOT_GLOSS = ('百：样 报：冤仇 不吝：惜 不留：一点 不改：变 不舞：蹈 不说：任何 愁：长 失：差 博：广博籍 博：金 吹：开 园：内 蹉跎时：光 打草：惊 弹丸：那么 东：逝 昏：头昏 诽谤：引以为 凫：胫 师：旅 大：辂 各：走 各有：各 福：多寿 功：世界 国：家的 狗：猪 孤标独：特 一意：孤行 华亭：谷 淮南：王 虮虱：的 人：伦 见：别人 鸡：住 赋：吟 九：条 居功自：恃 景：升 三心：二意 绿：油油 飘：飞的 骈：母 病：久 祁奚：推荐 圈牢养：牛马 百其身：自身 城郭：还是 若敖：氏 杀：只 赏罚不：清 狗：养 犬：养 失败：往往 十：家 守：住 宋：国产 说亲：切 天道人：事 同：吃 文章：厌恶 相：行 洗：干净 南冠楚：国 一：只 一纸：价值 药笼中：备 正：合自己 所：学 众：大队 众：箭 秀才：多数 昏昏：凝 指日可：以 指：为亲戚 逐日追：逐 牛蹄：印 左：看 头：面人物 休养：何处 薄：薄冰 探头：或 难：辨 玉：贵物 如：同 共：同 人生如：同 不敢：自 不分：界 不分：高 不伦不：同 出入无：间 旁：通 袖：子长 长：颈 吹：影 神：通 叹：一口 勃然奋：发 恍：忽 号啕大：哭 放：开眼 河：梁 互相：称 贯：通 枯：木头 将：门将 尖：嘴 驾：轻车 日月：前 热气：蒸 滂沱大：雨 猫：同 抓：抓 三：二天 奕：奕 倾囊：倒箧 流水：一去 水落：下去 说：长处 说：东家 染：须发 千：古时 奉公：行事 六：亲父 搓手：相摩 亘：古人 无：起始 心：神不宁 日：逐日 一箪：食物 一刻：时光 一年：半年 招：惹 地：地形天 亿：万年 云：雾 握手：谈笑 不可：接 色：面色眉').split(' ');
+function headOf(seg, word) { // 段首出自成语的字词，可以是“横、暴”这样并列的
+  const list = seg.match(/^((?:\p{Script=Han}{1,3}、)+)/u);
+  if (list) {
+    const parts = list[1].split('、').filter(Boolean);
+    if (parts.every(x => word.includes(x))) {
+      const rest = seg.slice(list[1].length);
+      for (let n = Math.min(3, rest.length - 1); n > 0; n--) if (word.includes(rest.slice(0, n))) return [list[1] + rest.slice(0, n)];
+    }
+  }
+  const out = [];
+  for (let n = Math.min(word.length - 1, seg.length - 1); n > 0; n--) if (word.includes(seg.slice(0, n))) out.push(seg.slice(0, n));
+  return out;
+}
+function gloss(seg, word) { // → [被解释的字词, 把握：2 确定 1 可能]
+  const heads = headOf(seg, word);
+  let maybe = null;
+  for (const h of heads) {
+    const rest = seg.slice(h.length), chunks = rest.split(/[，、]/), first = chunks[0];
+    if (!/^[\p{Script=Han}“《]/u.test(rest)) continue;
+    if ((h === '不' && !rest.startsWith('语助词')) || NOT_GLOSS.some(x => (h + '：' + rest).startsWith(x))) { if (maybe) continue; return null; }
+    const last = [...h].at(-1);
+    // 后面又以成语里别的字起头，多半是普通句子：“人喊叫，马嘶鸣”
+    const plain = /^(?:[就才则便也又而都]|不[就才])/.test(chunks[1] || '') || chunks.slice(1).some(c => word.includes(c[0]) && !h.includes(c[0]) && !isWord(c));
+    if (plain) continue;
+    const whole = isWord(h + first) || word.includes(h + first);
+    const same = first.length > 1 && first.length <= 4 && first.includes(last) && isWord(first); // 免避免、当相当
+    if (!whole && (same || (first.length > 1 && isWord(first)) || DEFINES.test(first))) return [h, 2];
+    const twice = first[0] === last && !word.includes(last + last) && !isWord(last + last); // 化化生和养育
+    if (twice && !whole) return [h, 2];
+    // 读起来像普通句子的不算：“居于岩穴”“天虽高”“得不到支持”
+    const joined = (h.length === 1 && isWord(last + rest[0])) || /^[虽不很到了的得地着过也又就都而之与和在于是有要能会可已被把向从对给里上下中外前后起来去时]/.test(rest);
+    const noun = !joined && chunks.length === 1 && /的[^的]{0,4}$/.test(rest); // 厦高大的房子
+    maybe ||= [h, joined ? 0 : 1, noun];
+  }
+  return maybe;
+}
+function glosses(s, word) {
+  const cut = s.match(/[^。]*。?/g).filter(Boolean);
+  let changed = 0;
+  for (let i = 0; i < cut.length; i++) {
+    const end = cut[i].endsWith('。') ? '。' : '', segs = cut[i].slice(0, cut[i].length - end.length).split('；');
+    if (/[：“”～]/.test(cut[i]) && !segs.some(x => gloss(x, word)?.[1] === 2)) break;
+    const g = segs.map(x => (x.includes('：') ? null : gloss(x, word)));
+    const sure = g.filter(x => x?.[1] === 2).length, some = g.filter(Boolean).length;
+    const fair = g.filter(x => x?.[1]).length, heads = new Set(g.map(x => x?.[0])).size === segs.length;
+    // 后一句又从头说一遍字面意思，前一句就是单字解释：“瞻往前或向上看。看着我马头的方向……”
+    const again = i + 1 < cut.length && !/^(?:[后现常多也又泛原旧借]|形容|比喻|指|同|亦|意思|表示|用|喻|因|言|谓|犹|这|此)/.test(cut[i + 1]);
+    // 几段都以成语里的字起头，且至少一段确定，其余也算；只有一段时后面还要有整句的解释
+    const ok = segs.length > 1 ? some === segs.length && heads && (sure > 0 || fair === segs.length) : (sure > 0 && i + 1 < cut.length) || (fair > 0 && (again || (g[0][2] && i + 1 < cut.length)));
+    if (!ok) { if (!changed && fair && (segs.length > 1 || i + 1 < cut.length)) unsure.push([word, cut[i]]); break; }
+    segs.forEach((x, j) => { guessed.push([g[j][1] < 2 ? word : '=' + word, g[j][0] + '：' + x.slice(g[j][0].length)]); });
+    cut[i] = segs.map((x, j) => g[j][0] + '：' + x.slice(g[j][0].length)).join('；') + end;
+    changed++;
+  }
+  return changed ? cut.join('') : s;
+}
+for (const [k, e] of entries) if (e.i && !wikiNew.has(k)) e.i.s = e.i.s.map(s => {
+  const out = glosses(s, k);
+  if (out !== s) count('补成语单字释义的冒号');
+  return out;
+});
+if (process.env.UNSURE) { // 供人工检查：没有改的、靠推断改的
+  fs.writeFileSync(process.env.UNSURE, unsure.map(x => x.join('\t')).join('\n'));
+  fs.writeFileSync(process.env.UNSURE + '.guessed', guessed.map(x => x.join('\t')).join('\n'));
+}
+
 // 释义里编者带立场的说法改成客观称呼；引文、书名和例句保持原文
 const PLACE = '[上天重北广南][海津庆京州]|家乡';
 const OWN = [ // [说法, 改为]，说法是 Kevin 定的
