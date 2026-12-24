@@ -18615,7 +18615,6 @@ celestial dragon	5
 celestial emperor	5
 celestial empire	14
 celestial equator	16
-celestial event	5
 celestial laws	8
 celestial maiden	11
 celestial music	5

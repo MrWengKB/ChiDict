@@ -1,4 +1,7 @@
-{"包圆儿":{"w":{"s":["把货物全部买下","全部包揽\n剩下的活儿我一个人包圆儿了","（方言）全部承担。"]},"e":"buy the whole lot; finish off","p":"bāo yuán r"},
+{"包围":{"w":{"s":["四面围住。","向敌方的正面和侧面或围绕四周来持续进攻。","四面围住，使其无法逃跑\n连夜急行军，在拂晓前包围了直罗镇。 ——《奠基礼》"]},"e":"surround","p":"bāo wéi"},
+"包围圈":{"w":{"s":["(military) encirclement; the isolation of a target by the formation of a blockade around it"]},"p":"bāo wéi quān"},
+"包围战":{"w":{"s":["siege"]},"p":"báo wéi zhàn"},
+"包圆儿":{"w":{"s":["把货物全部买下","全部包揽\n剩下的活儿我一个人包圆儿了","（方言）全部承担。"]},"e":"buy the whole lot; finish off","p":"bāo yuán r"},
 "包场":{"w":{"s":["指包下电影、演出等的全部的或大部分座位"]},"e":"make a block booking","p":"bāo chǎng"},
 "包块":{"w":{"s":["(medicine) mass (especially one that is palpable)"]},"p":"bāo kuài"},
 "包埋":{"w":{"s":["entrapment"]}},
@@ -473,8 +476,4 @@
 "北屯":{"w":{"s":["（～市）中国新疆的县级市。","（～区）台湾台中的区。"]},"p":"běi tún"},
 "北山":{"w":{"s":["Hokuzan, a former kingdom on Okinawa, Japan","Bắc Sơn culture (in Vietnam)","Beishan, a subdistrict in Chuanying, Jilin, Jilin, China","Beishan, a subdistrict in Yanji, Yanbian, Jilin, China","Beishan, a subdistrict in Xiangyang, Hegang, Heilongjiang, China","Beishan, a subdistrict in Lingdong, Shuangyashan, Heilongjiang, China","Beishan, a subdistrict in Xinxing, Qitaihe, Heilongjiang, China","Beishan, a subdistrict in Aimin, Mudanjiang, Heilongjiang, China","Beishan, a subdistrict in Xihu, Hangzhou, Zhejiang, China","Beishan, a subdistrict in Macun, Jiaozuo, Henan, China","Beishan, a town in Qingtian, Lishui, Zhejiang, China","Beishan, a town in Changsha, Changsha, Hunan, China","Beishan, a town in Longhui, Shaoyang, Hunan, China","Beishan, a town in Yizhou, Hechi, Guangxi, China","Beishan, a township in Suibin, Hegang, Heilongjiang, China","Beishan, a township in Duchang, Jiujiang, Jiangxi, China","Beishan, a township in Tongchuan, Dazhou, Sichuan, China","Beishan, a township in Xide, Liangshan, Sichuan, China","Beishan, a township in Minhe, Haidong, Qinghai, China","Beishan, a township in Menyuan, Haibei, Qinghai, China","Kitayama, a village in Higashimuro, Wakayama, Kansai, Japan","Beishan, a village in Bo'ao, Qionghai, Hainan, China","(historical) Beishan, a village in Lingshanwei, Huangdao, Qingdao, Shandong, China","Beishan, a village in Guoxing, Nantou, Taiwan","alternate name for Purple Mountain, a mountain in Nanjing, Jiangsu, China","alternate name for Bagong Mountain, a mountain in Bagongshan, Huainan, Anhui, China"]},"p":"běi shān"},
 "北山摩崖造像":{"w":{"s":["在重庆市大足县西北北山上。以佛湾为中心，包括观音坡、佛耳峰、营盘山，长500米。始建于晚唐，盛于两宋。共二百九十窟龛，造像近万躯。还有碑碣《古文孝经》石刻，是世界仅存的古本。为全国重点文物保护单位。"]}},
-"北山文":{"w":{"s":["《北山移文》的省称。"]},"p":"běi shān wén"},
-"北山移":{"w":{"s":["《北山移文》的省称。"]}},
-"北山羊":{"w":{"s":["哺乳动物，形状似山羊而大，雄雌都有角，雄的角大，向后弯曲，生活在高山地带。也叫羱（yuán）羊。"]},"p":"běi shān yáng"},
-"北岛":{"w":{"s":["North Island (one of the two major islands of New Zealand)"]},"p":"běi dǎo"},
-"北岩":{"w":{"s":["北面的山岩。","寺院名。在今四川省达县西北凤凰山。风景优美。"]}}}
+"北山文":{"w":{"s":["《北山移文》的省称。"]},"p":"běi shān wén"}}

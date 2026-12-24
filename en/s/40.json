@@ -1,5 +1,4 @@
-{"chain whip":{"h":[["chain whip",[],["铁鞭"]]]},
-"chained":{"f":[["chain","过去式"]]},
+{"chained":{"f":[["chain","过去式"]]},
 "chaining":{"f":[["chain","现在分词"]]},
 "chains":{"h":[["chains",[],["镣铐"]]],"f":[["chain","复数"]]},
 "chainsaw":{"h":[["chainsaw",[["Noun","saw with a power-driven chain",[["电链锯","diànliànjù"],["电锯","diànjù"],["链锯","liànjù"]]]],["油锯"]]]},
@@ -426,4 +425,5 @@
 "chart performance":{"h":[["chart performance",[],["音源"]]]},
 "chart-topping":{"h":[["chart-topping",[],["畅销"]]]},
 "charted":{"f":[["chart","过去式"]]},
-"charter":{"h":[["charter",[["Noun","document creating an institution, and defining its purposes and privileges",[["特许状","tèxǔzhuàng"],["宪章","xiànzhāng"]]],["Noun","document conferring rights and privileges on a person, corporation etc.",[["宪章","xiànzhāng"]]],["Noun","temporary hiring or leasing of a vehicle",[["包租","bāozū"],["包机","","of aircraft"]]]],["包乘"]]],"m":[8,["特许","租船","包车","包船","联合国宪章","会计师","渣打银行","包费"]]}}
+"charter":{"h":[["charter",[["Noun","document creating an institution, and defining its purposes and privileges",[["特许状","tèxǔzhuàng"],["宪章","xiànzhāng"]]],["Noun","document conferring rights and privileges on a person, corporation etc.",[["宪章","xiànzhāng"]]],["Noun","temporary hiring or leasing of a vehicle",[["包租","bāozū"],["包机","","of aircraft"]]]],["包乘"]]],"m":[8,["特许","租船","包车","包船","联合国宪章","会计师","渣打银行","包费"]]},
+"charter a plane":{"h":[["charter a plane",[],["包机"]]]}}
