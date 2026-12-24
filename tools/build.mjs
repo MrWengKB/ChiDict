@@ -604,8 +604,8 @@ for (const l of fs.readFileSync(new URL('./idiom-glosses.tsv', import.meta.url),
   if (!judged.has(w)) judged.set(w, new Map());
   judged.get(w).set(unmark(s), s.replace(/。$/, ''));
 }
-const EDIT = { // 个别释义的原文有残缺，照 Kevin 指出的改
-  不得要领: ['“要古腰”字；', ''],
+const EDIT = { // 个别释义的原文标点有误，照 Kevin 指出的改
+  不得要领: ['“要古腰”字；', '要：古“腰”字；'],
   '中流失舟，一壶千金': ['匏一种瓜', '匏，一种瓜'],
 };
 const used = new Set();
