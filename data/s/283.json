@@ -1,7 +1,4 @@
-{"拔赵易汉":{"i":{"s":["用以比喻偷换取胜或战胜、胜利之典。"],"d":"见“拔赵帜易汉帜”。","x":["所以他们的组织专争取同伍的人，埋头苦干，意欲将新军中除满人与官长外，全体运动成熟，一举而～。","杨玉如《辛亥革命先著记》"]},"p":"bá zhào yì hàn"},
-"拔辖投井":{"i":{"s":["辖，车轴两端的键。指殷勤留客饮酒。"],"d":"《汉书·陈遵传》：“遵耆酒，每天饮，宾客满堂，辄关门，取客车辖投井中，虽有急，终不得去。”","x":["～，于是口涌鼻溢，濡首及乱。","晋·葛洪《抱朴子·洒诫》"]},"p":"bá xiá tóu jǐng"},
-"拔都":{"w":{"s":["(historical, in Mongolian names) warrior; brave man","Batu Khan (Mongol ruler and founder of the Golden Horde)"]},"p":"bá dū"},
-"拔锅卷席":{"i":{"s":["比喻带走全部家当。","犹言卷铺盖。比喻被解雇。"],"d":"①孔厥袁静《新儿女英雄传》第一回：“日本飞机天天来头上转，城里掉了几个蛋；大官们携金带银，小官们拔锅卷席的，都跑光了。”②杨朔《阅微草堂的真面目》：“稍微有点不顺心，地主就要拔锅卷席，撵你出去。”"},"p":"bá guō juǎn xí"},
+{"拔锅卷席":{"i":{"s":["比喻带走全部家当。","犹言卷铺盖。比喻被解雇。"],"d":"①孔厥袁静《新儿女英雄传》第一回：“日本飞机天天来头上转，城里掉了几个蛋；大官们携金带银，小官们拔锅卷席的，都跑光了。”②杨朔《阅微草堂的真面目》：“稍微有点不顺心，地主就要拔锅卷席，撵你出去。”"},"p":"bá guō juǎn xí"},
 "拔锚":{"w":{"s":["(nautical) to raise anchor; to weigh anchor"]},"p":"bá máo"},
 "拔除":{"w":{"s":["（字面）拔掉，去除。\n拔除杂草","（比喻）完全除去。\n拔除敌军据点","连根去掉\n拔除葡萄的根茎"]},"e":"pull up by the roots; wipe out","p":"bá chú"},
 "拔骚":{"w":{"s":["（大连话）章鱼。"]},"p":"bá sāo"},
@@ -607,4 +604,9 @@
 "拜官":{"w":{"s":["旧时指封官"]},"e":"offer official posts","p":"bài guān"},
 "拜客":{"w":{"s":["拜望客人\n他出去拜客了","拜访朋友\n拜客不周，得罪了当时一些人"]},"e":"visit; go on the round of calls on friends","p":"bài kè"},
 "拜寿":{"w":{"s":["庆贺生日"]},"e":"congratulate sb. on sb.'s birthday","p":"bài shòu"},
-"拜将封侯":{"i":{"s":["拜为将领，封为列侯。古代形容功成名就，官至极品。"],"d":"元·无名氏《暗度陈仓》第一折：“我也曾陋巷淹留，贫寒常受，红尘火，今日个拜将封侯，才得个名成就。”"},"p":"bài jiàng fēng hóu"}}
+"拜将封侯":{"i":{"s":["拜为将领，封为列侯。古代形容功成名就，官至极品。"],"d":"元·无名氏《暗度陈仓》第一折：“我也曾陋巷淹留，贫寒常受，红尘火，今日个拜将封侯，才得个名成就。”"},"p":"bài jiàng fēng hóu"},
+"拜将封侯，拜相封侯":{"w":{"s":["任命为大将，封为列侯，古代形容成就功名，官至极品\n我也曾陋卷淹留，贫寒常受，经尘火，今日个拜将封侯，才得个名成就。 ——元·无名氏《暗渡陈仓》"]},"e":"give sb. a general (ministerial) post and confer a title of nobility upon in ancient times","p":"bài jiàng fēng hóu bài xiàng fēng hóu"},
+"拜山":{"w":{"s":["（广东、广西、香港、澳门、潮州话）上坟。","（香港粤语、俚语）探监。"]},"p":"bài shān"},
+"拜师":{"w":{"s":["拜认做老师或师傅"]},"e":"formally acknowledge (person) as teacher","p":"bài shī"},
+"拜师学艺":{"w":{"s":["to become someone's apprentice in order to learn a craft or skill from them"]},"p":"bài shī xué yì"},
+"拜帖":{"w":{"s":["card with greetings, given when visiting someone","(Jin) (written) invitation"]},"p":"bài tiě"}}

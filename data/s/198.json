@@ -1,9 +1,4 @@
-{"守节":{"w":{"s":["信守名分，保持节操。特指妇女在丈夫死后不再嫁或未婚夫死后终身不嫁","遵守规则，忠于职守\n君既为府吏，守节情不移。 ——《玉台新咏·古诗为焦仲卿妻作》"]},"e":"preserve chastity after the death of her husband; be devoted to duty","p":"shǒu jié"},
-"守节不移":{"i":{"s":["坚守节操，决不改变。亦作“守节不回”。"]},"p":"shǒu jié bù yí"},
-"守茔户":{"w":{"s":["专门看守坟墓的民户。"]},"p":"shǒu yíng hù"},
-"守蕃":{"w":{"s":["同“守藩”。"]},"p":"shǒu fán"},
-"守藏":{"w":{"s":["贮藏保管。"]},"p":"shǒu cáng"},
-"守藩":{"w":{"s":["指王侯驻守其封地。亦指受封为王侯。"]},"p":"shǒu fán"},
+{"守藩":{"w":{"s":["指王侯驻守其封地。亦指受封为王侯。"]},"p":"shǒu fán"},
 "守虏":{"w":{"s":["见“守钱虏”。"]}},
 "守虚":{"w":{"s":["保持虚静。","谓心力衰弱。"]}},
 "守行":{"w":{"s":["保持好的品行。"]}},
@@ -471,4 +466,8 @@
 "安那其主义":{"w":{"s":["无政府主义。"]},"p":"ān nà qí zhǔ yì"},
 "安那其共产主义":{"w":{"s":["anarcho-communism"]},"p":"ān nà qí gòng chǎn zhǔ yì"},
 "安那其原始主义":{"w":{"s":["anarcho-primitivism"]},"p":"ān nà qí yuán shǐ zhǔ yì"},
-"安那其资本主义":{"w":{"s":["anarcho-capitalism"]},"p":"ān nà qí zī běn zhǔ yì"}}
+"安那其资本主义":{"w":{"s":["anarcho-capitalism"]},"p":"ān nà qí zī běn zhǔ yì"},
+"安那托利亚":{"w":{"s":["“安纳托利亚”的同义词。"]},"p":"ān nà tuō lì yà"},
+"安那托利亚语族":{"w":{"s":["一个已经消亡的语言家族，通常被认为是印欧语系的一支；其底下的语言历史上主要使用于小亚细亚。"]},"p":"ān nà tuō lì yà yǔ zú"},
+"安那翰":{"w":{"s":["Anaheim, a city in California, USA"]},"p":"ān nà hàn"},
+"安邦":{"w":{"s":["(literary) to bring peace to a country; to ensure national security","Ampang, a town in Selangor, Malaysia"]},"p":"ān bāng"}}

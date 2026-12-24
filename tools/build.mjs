@@ -8,6 +8,7 @@
  *
  * 原始数据请放在本文件夹之外：这里的一切都会发布到网站上。
  */
+import { restoreZhu, READING } from './zhu.mjs';
 import { restoreText, restoreWords, restoreIdioms, restoreNames } from './restore.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,8 +17,8 @@ import crypto from 'node:crypto';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const src = process.argv[2];
 if (!src) { console.error('用法：node tools/build.mjs 路径/chinese-xinhua/data'); process.exit(1); }
-const wiki = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : [];
-const english = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : [];
+const wiki = process.argv[3] ? JSON.parse(restoreZhu(fs.readFileSync(process.argv[3], 'utf8'))) : [];
+const english = process.argv[4] ? JSON.parse(restoreZhu(fs.readFileSync(process.argv[4], 'utf8'))) : [];
 const read = f => JSON.parse(fs.readFileSync(path.join(src, f + '.json'), 'utf8'));
 const SHARD_CHARS = 45_000;
 const stats = {};
@@ -67,7 +68,7 @@ const heads = JSON.parse(mended.idiom);
 const renamed = restoreIdioms(heads, usual, s => bare(s.toLowerCase()));
 mended.idiom = JSON.stringify(heads);
 count('还原被毁的成语词头', renamed.length);
-for (const f in mended) mended[f] = restoreNames(mended[f], renamed);
+for (const f in mended) mended[f] = restoreZhu(restoreNames(mended[f], renamed));
 const chars = JSON.parse(mended.word), idioms = JSON.parse(mended.idiom), words = JSON.parse(mended.ci), sayings = read('xiehouyu');
 restoreWords(words);
 const known = new Set([...idioms.map(r => r.word), ...words.map(r => r.ci), ...chars.map(r => r.word)]);
@@ -686,6 +687,7 @@ for (const w of blank) { // 知道的词多了，再猜一遍；只有方言读�
 }
 for (const [w, a] of englishPinyin) pinyinOf.set(w, a);
 for (const w of fromEnglish.keys()) { const a = pinyinOf.get(w) || guess(w); if (a) entries.get(w).p = a.join(' '); }
+for (const w in READING) if (entries.has(w)) entries.get(w).p = READING[w];
 for (const [w, e] of entries) {
   if ([...w].length === 1 || (!e.i && !e.w)) continue;
   if (e.p) { count('有拼音的词'); } else count('没标拼音的词');

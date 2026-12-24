@@ -1,8 +1,4 @@
-{"志用":{"w":{"s":["犹器识。"]},"p":"zhì yòng"},
-"志画":{"w":{"s":["犹谋略。"]},"p":"zhì huà"},
-"志留":{"w":{"s":["the Silurian"]},"p":"zhì liú"},
-"志留纪":{"w":{"s":["古生代的第三纪（约4.44亿年前至4.19亿年前期间）。"]},"e":"Silurian","p":"zhì liú jì"},
-"志略":{"w":{"s":["犹抱负。","指才略。"]},"p":"zhì lüè"},
+{"志略":{"w":{"s":["犹抱负。","指才略。"]},"p":"zhì lüè"},
 "志盈心满":{"i":{"s":["犹志得意满。"],"d":"《晋书·袁甫传》：“寿阳以西皆是中国，新平强吴，美宝皆入，志盈心满，用长欢娱。”"},"p":"zhì yíng xīn mǎn"},
 "志矢":{"w":{"s":["练习用的箭，无镞。"]},"p":"zhì shǐ"},
 "志石":{"w":{"s":["即墓志。放在墓中刻有死者传记的石碑。"]}},
@@ -643,4 +639,6 @@
 "快闪":{"w":{"s":["（电脑硬体）（香港、澳门）闪存。","（新词）通过网络或手机召集众人，在特定时间、地点同时做一个动作，完成后迅速离开。","（作定语）不在同一地点久留或短期开设（零售店等）。"]},"p":"kuài shǎn"},
 "快闪店":{"w":{"s":["pop-up store; pop-up shop"]},"p":"kuài shǎn diàn"},
 "快闪碟":{"w":{"s":["(computer hardware, Mainland China) USB flash drive; memory stick"]},"p":"kuài shǎn dié"},
-"快闪记忆体盘":{"w":{"s":["(computer hardware) flash drive; thumb drive"]},"p":"kuài shǎn jì yì tǐ pán"}}
+"快闪记忆体盘":{"w":{"s":["(computer hardware) flash drive; thumb drive"]},"p":"kuài shǎn jì yì tǐ pán"},
+"快闪随身碟":{"w":{"s":["(computer hardware, Taiwan) flash drive; thumb drive"]},"p":"kuài shǎn suí shēn dié"},
+"快阁":{"w":{"s":["南宋爱国诗人陆游的故居"]},"e":"kuaige--poet luyou's former home","p":"kuài gé"}}

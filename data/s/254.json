@@ -1,6 +1,4 @@
-{"快闪随身碟":{"w":{"s":["(computer hardware, Taiwan) flash drive; thumb drive"]},"p":"kuài shǎn suí shēn dié"},
-"快阁":{"w":{"s":["南宋爱国诗人陆游的故居"]},"e":"kuaige--poet luyou's former home","p":"kuài gé"},
-"快食面":{"w":{"s":["（广东）方便面，泡面。"]}},
+{"快食面":{"w":{"s":["（广东）方便面，泡面。"]}},
 "快餐":{"w":{"s":["（主要用于中国大陆、香港）可迅速准备和供应的食物。","（俚语、性工作）快速服务。","预先做好的能够迅速提供顾客食用的饭食，如汉堡包、盒饭等。"]},"e":"snack","p":"kuài cān"},
 "快餐吧":{"w":{"s":["snack bar"]},"p":"kuài cān bā"},
 "快餐店":{"w":{"s":["一种特定类型的餐厅，顾客点餐后可以很快得到餐点，店内通常仅提供最低限度的餐桌服务。"]},"p":"kuài cān diàn"},
@@ -563,4 +561,8 @@
 "怒视":{"w":{"s":["愤怒地看"]},"e":"glare at","p":"nù shì"},
 "怒言":{"w":{"s":["谴责之言。"]},"p":"nù yán"},
 "怒谴":{"w":{"s":["责怪。"]},"p":"nù qiǎn"},
-"怒赞":{"w":{"s":["(neologism, slang) to give a thousand likes (to something)"]},"p":"nù zàn"}}
+"怒赞":{"w":{"s":["(neologism, slang) to give a thousand likes (to something)"]},"p":"nù zàn"},
+"怒轰轰":{"w":{"s":["同“怒烘烘”。"]},"p":"nù hōng hōng"},
+"怒退":{"w":{"s":["ragequit"]},"p":"nù tuì"},
+"怒那":{"w":{"s":["盛多浓厚貌。"]}},
+"怒颊":{"w":{"s":["鼓腮。"]},"p":"nù jiá"}}

@@ -1,9 +1,4 @@
-{"拜将封侯，拜相封侯":{"w":{"s":["任命为大将，封为列侯，古代形容成就功名，官至极品\n我也曾陋卷淹留，贫寒常受，经尘火，今日个拜将封侯，才得个名成就。 ——元·无名氏《暗渡陈仓》"]},"e":"give sb. a general (ministerial) post and confer a title of nobility upon in ancient times","p":"bài jiàng fēng hóu bài xiàng fēng hóu"},
-"拜山":{"w":{"s":["（广东、广西、香港、澳门、潮州话）上坟。","（香港粤语、俚语）探监。"]},"p":"bài shān"},
-"拜师":{"w":{"s":["拜认做老师或师傅"]},"e":"formally acknowledge (person) as teacher","p":"bài shī"},
-"拜师学艺":{"w":{"s":["to become someone's apprentice in order to learn a craft or skill from them"]},"p":"bài shī xué yì"},
-"拜帖":{"w":{"s":["card with greetings, given when visiting someone","(Jin) (written) invitation"]},"p":"bài tiě"},
-"拜年":{"w":{"s":["春节期间，向别人祝贺新年"]},"e":"pay a new year's call","p":"bài nián"},
+{"拜年":{"w":{"s":["春节期间，向别人祝贺新年"]},"e":"pay a new year's call","p":"bài nián"},
 "拜年不磕头":{"x":["干什么来了"]},
 "拜年的见了面":{"x":["你好我也好"]},
 "拜年的话":{"x":["好听"]},
@@ -607,4 +602,10 @@
 "拯擢":{"w":{"s":["拯拔。"]}},
 "拯救":{"w":{"s":["挽救；救济。"]},"p":"zhěng jiù"},
 "拯治":{"w":{"s":["犹整顿。"]}},
-"拯济":{"w":{"s":["救助；救济。"]},"p":"zhěng jì"}}
+"拯济":{"w":{"s":["救助；救济。"]},"p":"zhěng jì"},
+"拯溺":{"w":{"s":["（字面意义）拯救溺水的人。","（比喻义）援救，济助。","救援溺水的人。引申指解救危难。"]},"p":"zhěng nì"},
+"拯溺扶危":{"i":{"s":["拯：救。溺落水者。危危难。救助落水者，扶持危难中的人或国家。亦作“拯危扶溺”、“拯危济困”。"]},"p":"zhěng nì fú wēi"},
+"拯物":{"w":{"s":["犹济世。"]},"p":"zhěng wù"},
+"拯赎":{"w":{"s":["援救赎取。"]},"p":"zhěng shú"},
+"拯赡":{"w":{"s":["救济。"]},"p":"zhěng shàn"},
+"拰":{"c":{"r":[{"p":"nǐn","s":["搦。","摇动。"]}],"rare":1}}}
