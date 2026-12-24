@@ -1,9 +1,4 @@
-{"提审":{"w":{"s":["提出犯人进行审讯","因为案情重大或其他原因，上级法院把下级法院尚未判决或已经判决的案件提来自行审判"]},"e":"bring up for trial; review a case","p":"tí shěn"},
-"提封":{"w":{"s":["(literary) altogether; in total; in all; in sum","(literary) territory; domain; reach; frontier"]},"p":"tí fēng"},
-"提尔卡约":{"w":{"s":["Tilcayo (Leopardus tilcayo)"]},"p":"tí ěr kǎ yuē"},
-"提干":{"w":{"s":["宋官名。即提举。","谓由一般群众提拔为干部。"]},"e":"rise as a cadre","p":"tí gàn"},
-"提庇留":{"w":{"s":["Tiberius"]},"p":"tí bì liú"},
-"提康德罗加":{"w":{"s":["Ticonderoga"]},"p":"tí kāng dé luó jiā"},
+{"提康德罗加":{"w":{"s":["Ticonderoga"]},"p":"tí kāng dé luó jiā"},
 "提引":{"w":{"s":["提拔。"]}},
 "提心":{"w":{"s":["不放心\n这事儿可真让人提心"]},"e":"worry","p":"tí xīn"},
 "提心吊胆":{"i":{"s":["形容十分担心或害怕。"],"d":"明·吴承恩《西游记》第十七回：“众僧闻得此言，一个个提心吊胆，告天许愿。”","x":["但他们往往遭农会严厉拒绝，所以他们总是悬心吊胆地过日子。","毛泽东《湖南农民运动考察报告》"]},"e":"have one's heart in one's mouth","p":"tí xīn diào dǎn"},
@@ -577,4 +572,9 @@
 "揽名责实":{"i":{"s":["指观其名而考其实绩。"],"d":"汉·董仲舒《春秋繁露·考功名》有益者谓：“之公，无益者谓之烦，揽名责实，不得虚言。”"},"w":{"s":["亦作“攇名责实”。"]},"p":"lǎn míng zé shí"},
 "揽塞":{"w":{"s":["全部杜塞。"]}},
 "揽头":{"w":{"s":["包揽某项事务的头目。","接受。"]},"p":"lǎn tóu"},
-"揽客":{"w":{"s":["招揽客人。","[饭馆、旅店等]招引顾客"]},"e":"(of hotels,restaurants) attracts customers or passengers","p":"lǎn kè"}}
+"揽客":{"w":{"s":["招揽客人。","[饭馆、旅店等]招引顾客"]},"e":"(of hotels,restaurants) attracts customers or passengers","p":"lǎn kè"},
+"揽察":{"w":{"s":["同“揽察”。"]},"p":"lǎn chá"},
+"揽工":{"w":{"s":["当长工\n揽活，揽活儿\nlǎnhuó，lǎnhuór\n[canvass business order; take in work] 揽取活计\n他在外面揽活儿干"]},"e":"to be a long-term hired hand","p":"lǎn gōng"},
+"揽延":{"w":{"s":["延揽。"]},"p":"lǎn yán"},
+"揽引":{"w":{"s":["亦作“攇引”。","犹援引，引证。"]},"p":"lǎn yǐn"},
+"揽总":{"w":{"s":["总揽，全面掌控。\n来升家的每日揽总查看，或有偷懒的，赌钱吃酒的，打架拌嘴，立刻来回我。","（～儿）全面掌握（工作）；总揽。"]},"p":"lǎn zǒng"}}

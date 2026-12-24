@@ -1,10 +1,4 @@
-{"推讨":{"w":{"s":["推究探讨。"]},"p":"tuī tǎo"},
-"推让":{"w":{"s":["逊让；推辞。"]},"e":"decline","p":"tuī ràng"},
-"推讯":{"w":{"s":["审问。"]},"p":"tuī xùn"},
-"推许":{"w":{"s":["推重赞许少有宰相之志，物议咸相推许｜颇为同侪所推许。"]},"e":"esteem and commend","p":"tuī xǔ"},
-"推论":{"w":{"s":["推详论述。","逻辑学名词。用语言形式表达出来的推理。"]},"e":"infer; inference","p":"tuī lùn"},
-"推论统计":{"w":{"s":["(statistics) inferential statistics"]},"p":"tuī lùn tǒng jì"},
-"推论统计学":{"w":{"s":["statistical inference"]},"p":"tuī lùn tǒng jì xué"},
+{"推论统计学":{"w":{"s":["statistical inference"]},"p":"tuī lùn tǒng jì xué"},
 "推访":{"w":{"s":["查询；查访。"]},"p":"tuī fǎng"},
 "推诘":{"w":{"s":["审问。"]}},
 "推诚":{"w":{"s":["以诚心相待。"]},"p":"tuī chéng"},
@@ -578,4 +572,9 @@
 "提字器":{"w":{"s":["teleprompter"]},"p":"tí zì qì"},
 "提学":{"w":{"s":["官名。宋崇宁二年在各路置提举学事司，掌管州县学政。金设提举学校官，元有儒学提举司。明置提学道。清设督学道、提学使等，俱简称提学。"]}},
 "提学御史":{"w":{"s":["官名，在两京督察学政的御史。\n提学御史房襄。 ——清·张廷玉《明史》"]},"e":"officer who superintend and direct education","p":"tí xué yù shǐ"},
-"提孩":{"w":{"s":["幼儿，儿童。"]}}}
+"提孩":{"w":{"s":["幼儿，儿童。"]}},
+"提审":{"w":{"s":["提出犯人进行审讯","因为案情重大或其他原因，上级法院把下级法院尚未判决或已经判决的案件提来自行审判"]},"e":"bring up for trial; review a case","p":"tí shěn"},
+"提封":{"w":{"s":["(literary) altogether; in total; in all; in sum","(literary) territory; domain; reach; frontier"]},"p":"tí fēng"},
+"提尔卡约":{"w":{"s":["Tilcayo (Leopardus tilcayo)"]},"p":"tí ěr kǎ yuē"},
+"提干":{"w":{"s":["宋官名。即提举。","谓由一般群众提拔为干部。"]},"e":"rise as a cadre","p":"tí gàn"},
+"提庇留":{"w":{"s":["Tiberius"]},"p":"tí bì liú"}}

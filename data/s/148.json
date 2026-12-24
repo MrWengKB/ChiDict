@@ -1,4 +1,5 @@
-{"商场":{"w":{"s":["聚集在一个或相连的几个建筑物内的各种商店所组成的市场。"]},"e":"market; store","p":"shāng chǎng"},
+{"商圈":{"w":{"s":["commercial zone; business district","business circles; commercial field"]},"p":"shāng quān"},
+"商场":{"w":{"s":["聚集在一个或相连的几个建筑物内的各种商店所组成的市场。"]},"e":"market; store","p":"shāng chǎng"},
 "商均":{"w":{"s":["舜之子。相传舜以商均不肖，乃使伯禹继位。事见《孟子·万章上》、《史记·五帝本纪》。常与尧子丹朱并用为不肖子之典实。"]}},
 "商城":{"w":{"s":["shopping centre","Shangcheng, a county in Xinyang, Henan, China"]},"p":"shāng chéng"},
 "商域":{"w":{"s":["包含一个给定整环的最小域，它可以由形成上取这个整环的各元素之商得出"]},"e":"quotient field","p":"shāng yù"},
