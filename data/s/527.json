@@ -1,7 +1,4 @@
-{"航空器":{"w":{"s":["飞机、飞船、气球及其他任何借空气的反作用力才得以飞航于大气中的器物。"]},"e":"aircraft","p":"háng kōng qì"},
-"航空学":{"w":{"s":["aeronautics"]},"p":"háng kōng xué"},
-"航空日志":{"w":{"s":["logbook"]},"p":"háng kōng rì zhì"},
-"航空术":{"w":{"s":["aeronautics"]},"p":"háng kōng shù"},
+{"航空术":{"w":{"s":["aeronautics"]},"p":"háng kōng shù"},
 "航空母舰":{"w":{"s":["一种可以提供军用飞机起飞和降落的军舰。","具有供飞机起飞和降落的飞行甲板并具有维修和存放飞机的机库的军舰"]},"e":"aircraft (aeroplane,airplane) carrier","p":"háng kōng mǔ jiàn"},
 "航空港":{"w":{"s":["适合飞机降落之用的一片地面或水面，在这里备有飞机掩体、供应以及维修的设施"]},"e":"airport","p":"háng kōng gǎng"},
 "航空站":{"w":{"s":["(formal or technical) airport"]},"p":"háng kōng zhàn"},

@@ -1,8 +1,4 @@
-{"臭子":{"w":{"s":["(colloquial) blunder (in chess or board games)","(colloquial) dud (bullet or cartridge that fails to fire)"]},"p":"chòu zǐ"},
-"臭子儿":{"w":{"s":["失效打不响的枪弹"]},"e":"invalid bullet","p":"chòu zǐ r"},
-"臭小子":{"w":{"s":["（贬义）对年轻男性的轻蔑称呼。\n臭小子，又在外边儿惹事儿了是吧！"]},"p":"chòu xiǎo zi"},
-"臭屁":{"w":{"s":["(literally) smelly fart","(slang) arrogant; cocky"]},"p":"chòu pì"},
-"臭屁虫":{"w":{"s":["stinkbug"]},"p":"chòu pì chóng"},
+{"臭屁虫":{"w":{"s":["stinkbug"]},"p":"chòu pì chóng"},
 "臭崩崩":{"w":{"s":["（粤语）臭的，臭烘烘的。"]}},
 "臭弹":{"w":{"s":["一种用来制造难闻气味的装置，既可以用作简单的恶作剧，也可以用作军用级恶臭剂。","哑弹。","失效打不响的炮弹","（闽南语）吹牛，吹嘘。"]},"e":"dead bomb","p":"chòu dàn"},
 "臭惰":{"w":{"s":["（泉漳话）懒惰。"]}},
@@ -583,4 +579,7 @@
 "舌叶音":{"w":{"s":["(linguistics) laminal consonant"]},"p":"shé yè yīn"},
 "舌吻":{"w":{"s":["to French kiss; to snog; to tongue kiss"]},"p":"shé wěn"},
 "舌咽神经":{"w":{"s":["(neuroanatomy) glossopharyngeal nerve"]},"p":"shé yān shén jīng"},
-"舌唇":{"w":{"s":["linguo-dental"]},"p":"shé chún"}}
+"舌唇":{"w":{"s":["linguo-dental"]},"p":"shé chún"},
+"舌唇音":{"w":{"s":["(phonetics) linguolabial sound"]},"p":"shé chún yīn"},
+"舌囝":{"w":{"s":["（闽东语）小舌、悬雍垂（悬挂于口腔中软颚正中间的末端的人体器官。）。"]}},
+"舌垂直肌":{"w":{"s":["(muscle) vertical muscle of tongue"]},"p":"shé chuí zhí jī"}}

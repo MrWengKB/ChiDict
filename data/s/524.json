@@ -1,9 +1,4 @@
-{"自杀性爆炸":{"w":{"s":["suicide bomber"]},"p":"zì shā xìng bào zhà"},
-"自杀意念":{"w":{"s":["suicidal ideation"]},"p":"zì shā yì niàn"},
-"自杀炸弹":{"w":{"s":["suicide bomber"]},"p":"zì shā zhà dàn"},
-"自杀者":{"w":{"s":["suicide victim, suicide (person)"]},"p":"zì shā zhě"},
-"自来":{"w":{"s":["由来；历来。"]},"e":"from the beginning","p":"zì lái"},
-"自来水":{"w":{"s":["指以水管及其他设施导引、供应合于卫生之公共给水。","（中国大陆、新词）自发为电影、作品进行宣传的网路水军。","由给水系统把取自水源的水经过净化、消毒后，通过管道供应给居民、工业生产等方面的用水。"]},"e":"running water","p":"zì lái shuǐ"},
+{"自来水":{"w":{"s":["指以水管及其他设施导引、供应合于卫生之公共给水。","（中国大陆、新词）自发为电影、作品进行宣传的网路水军。","由给水系统把取自水源的水经过净化、消毒后，通过管道供应给居民、工业生产等方面的用水。"]},"e":"running water","p":"zì lái shuǐ"},
 "自来水坏了龙头":{"x":["放任自流","任其自流"]},
 "自来水笔":{"w":{"s":["（方言）钢笔。"]}},
 "自来火":{"w":{"s":["火柴的俗称。","煤气灯。俗亦称煤气曰自来火。","火枪上的引火物。","（方言）打火机。"]},"p":"zì lái huǒ"},
@@ -495,4 +490,8 @@
 "臭大姐":{"w":{"s":["椿象。"]},"p":"chòu dà jiě"},
 "臭大粪":{"w":{"s":["(Beijing, colloquial, figurative, derogatory, vulgar) something worthless or of very poor quality; rubbish; crap"]},"p":"chòu dà fèn"},
 "臭头":{"w":{"s":["baldness due to favus on the scalp","(Hokkien, medicine) favus of the scalp; tinea capitis","(Hokkien, medicine) head with favus of the scalp","(Zhangzhou, &, Taiwan Hokkien) utterly rebuked and scolded (as the target of complaint, criticism, reprimand, anger, etc.)"]},"p":"chòu tóu"},
-"臭媚眼做给瞎子看":{"x":["莫名其妙"]}}
+"臭媚眼做给瞎子看":{"x":["莫名其妙"]},
+"臭子":{"w":{"s":["(colloquial) blunder (in chess or board games)","(colloquial) dud (bullet or cartridge that fails to fire)"]},"p":"chòu zǐ"},
+"臭子儿":{"w":{"s":["失效打不响的枪弹"]},"e":"invalid bullet","p":"chòu zǐ r"},
+"臭小子":{"w":{"s":["（贬义）对年轻男性的轻蔑称呼。\n臭小子，又在外边儿惹事儿了是吧！"]},"p":"chòu xiǎo zi"},
+"臭屁":{"w":{"s":["(literally) smelly fart","(slang) arrogant; cocky"]},"p":"chòu pì"}}
