@@ -604,6 +604,7 @@ for (const l of fs.readFileSync(new URL('./idiom-glosses.tsv', import.meta.url),
   if (!judged.has(w)) judged.set(w, new Map());
   judged.get(w).set(unmark(s), s.replace(/。$/, ''));
 }
+const CUT = { 不得要领: '“要古腰”字；' }; // 原文残缺的半句，去掉
 const used = new Set();
 const byHand = (s, k) => !judged.has(k) ? s : s.match(/[^。]*。?/g).map(x => {
   const y = x && judged.get(k).get(unmark(x));
@@ -614,7 +615,7 @@ const byHand = (s, k) => !judged.has(k) ? s : s.match(/[^。]*。?/g).map(x => {
 for (const [k, e] of entries) if (e.i && !wikiNew.has(k)) e.i.s = e.i.s.map(s => {
   const out = byHand(glosses(s, k), k);
   if (out !== s) count('补成语单字释义的冒号');
-  return out;
+  return CUT[k] ? out.replace(CUT[k], '') : out;
 });
 for (const [k, m] of judged) for (const s of m.keys()) if (!used.has(k + s)) count('人工清单里没有对上的句子');
 if (process.env.UNSURE) { // 供人工检查：没有改的、靠推断改的
