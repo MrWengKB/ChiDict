@@ -17,45 +17,59 @@
 | --- | --- |
 | `js/app.js` | 查询和页面 |
 | `sw.js` | 离线支持 |
-| `data/` | 程序生成，不要手改 |
+| `dict/` | **主数据，所有订正都改这里**：`chars.jsonl` 单字，`idioms.jsonl` 成语，`sayings.jsonl` 歇后语，`words/` 词语（按拼音首字母分文件），`pinyin.tsv` 单字读音，`simple.tsv` 繁简对照 |
+| `data/` | 网站用的数据，由 `tools/publish.mjs` 从 `dict/` 生成，不要手改 |
 | `en/` | 英汉部分，由 `tools/en-zh.mjs` 生成，不要手改 |
-| `tools/build.mjs` | 由原始数据生成 `data/` |
-| `tools/restore.mjs` | 还原原始数据里被毁的字：GBK 字节 A3BA（：）和 A1B0（“）被整串删掉，跨字时两个字并成一个，如“模糊”→“凝”，“。好”→“∶” |
-| `tools/zhu.mjs` | 把误写成“着”的“著”（zhù）改回，如“仰屋着书”→“仰屋著书” |
-| `tools/wiktionary.mjs` | 从中文版 Wiktionary 数据包取出汉语词条，供 `build.mjs` 合并 |
-| `data/wiktionary.txt` | 哪些内容取自 Wiktionary |
-| `tools/translations.py`、`tools/english.mjs` | 从英文版 Wiktionary 数据包取出汉语词条和译词，供 `build.mjs` 补缺词 |
-| `tools/simplify.mjs` | 繁体转简体 |
-| `data/english.txt` | 哪些词条取自英文版 Wiktionary |
-| `tools/han.tsv` | 汉字读音和繁简对照，由 `tools/han.swift` 用 macOS 自带的 ICU 生成 |
+| `tools/idiom-glosses.tsv` | 还没有定的成语释义和词头，只供人看，不参与生成；定了就改 `dict/`，并从这里删去 |
+| `data/wiktionary.txt`、`data/english.txt` | 哪些内容取自中文版、英文版 Wiktionary，由 `dict/` 里的 `zhwikt`、`enwikt` 生成 |
+| `tools/simplify.mjs`、`tools/han.tsv` | 繁体转简体；汉字读音和繁简对照，由 `tools/import/han.swift` 用 macOS 自带的 ICU 生成 |
+| `tools/import/` | 存档：当初从原始数据生成主数据的程序和判定清单，只在导入新来源时用 |
 
-重新生成：把 [chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua) 和 [zhwiktionary-latest-pages-articles.xml.bz2](https://dumps.wikimedia.org/zhwiktionary/latest/) 下载到本文件夹之外（这里的一切都会发布），解压后运行：
+## 订正
+
+1. 在 `dict/` 里找到词条，直接改那一行。每行一个词条，格式说明在 `tools/publish.mjs` 开头：
+
+   ```bash
+   grep -rn '"k":"唐突西施"' dict
+   ```
+
+2. 生成 `data/`。词头重复、格式有误会报错：
+
+   ```bash
+   node tools/publish.mjs
+   ```
+
+3. 增删词条、改词头或改了英文释义，再重新生成英汉部分：
+
+   ```bash
+   node tools/en-zh.mjs ../ChiDict-raw/enwiktionary-chinese-translations.jsonl ../ChiDict-raw/enwiktionary-chinese-entries.jsonl ../EnDict/data/s
+   ```
+
+## 导入新来源
+
+原始数据放在仓库旁边的 `ChiDict-raw/`，不进仓库，也不进网站。不要放在本文件夹里：`pushall` 用的 rsync 不看 `.gitignore`，会把它传上网站。
+
+`tools/import/` 里的程序只写到仓库以外，得到与 `dict/` 同样格式的文件。并入时**只加 `dict/` 里没有的词条，不得覆盖已有的内容**，因为后来的订正只在 `dict/` 里，这些程序不知道。
 
 ```bash
-node tools/wiktionary.mjs ~/Downloads/zhwiktionary-latest-pages-articles.xml ~/Downloads/zhwiktionary-chinese.json
+node tools/import/wiktionary.mjs ../ChiDict-raw/zhwiktionary-latest-pages-articles.xml ../ChiDict-raw/zhwiktionary-chinese.json
 ```
 
 ```bash
-python3 -I tools/translations.py ~/Downloads/enwiktionary-DATE.xml.bz2 ~/Downloads/enwiktionary-chinese-translations.jsonl ~/Downloads/enwiktionary-chinese-entries.jsonl
+python3 -I tools/import/translations.py ~/Downloads/enwiktionary-DATE.xml.bz2 ../ChiDict-raw/enwiktionary-chinese-translations.jsonl ../ChiDict-raw/enwiktionary-chinese-entries.jsonl
 ```
 
 ```bash
-node tools/english.mjs ~/Downloads/enwiktionary-chinese-translations.jsonl ~/Downloads/enwiktionary-chinese-entries.jsonl ~/Downloads/english-chinese.json ../EnDict/data/words.txt
+node tools/import/english.mjs ../ChiDict-raw/enwiktionary-chinese-translations.jsonl ../ChiDict-raw/enwiktionary-chinese-entries.jsonl ../ChiDict-raw/english-chinese.json ../EnDict/data/words.txt
 ```
 
 ```bash
-node tools/build.mjs ~/Downloads/chinese-xinhua/data ~/Downloads/zhwiktionary-chinese.json ~/Downloads/english-chinese.json
+node tools/import/build.mjs ../ChiDict-raw/chinese-xinhua/data ../ChiDict-raw/zhwiktionary-chinese.json ../ChiDict-raw/english-chinese.json ../ChiDict-raw/dict-new
 ```
 
 英文版 Wiktionary 数据包的下载地址见 EnDict 的 README；`translations.py` 要用到 EnDict 仓库里的程序，两个仓库要放在同一个文件夹。
 
-英汉部分单独生成（在 `build.mjs` 之后运行，两份 jsonl 同上）：
-
-```bash
-node tools/en-zh.mjs ~/Downloads/enwiktionary-chinese-translations.jsonl ~/Downloads/enwiktionary-chinese-entries.jsonl ../EnDict/data/s
-```
-
-合并规则：两边都有的普通词，Wiktionary 的现代释义在前，chinese-xinhua 里说法不同的释义留在后面，意思重复或已经过时的不再显示；方言、古语、书面语的新义项排在最后。成语和单字保留 chinese-xinhua 的释义。缺少的词条、拼音和英文由 Wiktionary 补上。中文来源都没有的词，再由英文版 Wiktionary 补上，释义是英文。成语释义里单字解释缺少的冒号，在能确定的地方补回（“仅才能够” → “仅：才能够”），程序分不清的按 `tools/idiom-glosses.tsv` 里人工逐条判定的结果，原句有错的记在 `tools/idiom-fixes.tsv`；释义里编者带立场的说法改为客观称呼（“我国”→“中国”、“我党”→“中共”、“解放后”“建国后”→“中共建政后”、“旧中国”→“1949年前”、“国民党反动派”→“国民党”），引文和例句保持原文。没有中文释义的页面、其他语言、词源、翻译都不收。
+当初的合并规则：两边都有的普通词，Wiktionary 的现代释义在前，chinese-xinhua 里说法不同的释义留在后面，意思重复或已经过时的不再显示；方言、古语、书面语的新义项排在最后。成语和单字保留 chinese-xinhua 的释义。缺少的词条、拼音和英文由 Wiktionary 补上。中文来源都没有的词，再由英文版 Wiktionary 补上，释义是英文。成语释义里单字解释缺少的冒号，在能确定的地方补回（“仅才能够” → “仅：才能够”），程序分不清的由人逐条判定；释义里编者带立场的说法改为客观称呼（“我国”→“中国”、“我党”→“中共”、“解放后”“建国后”→“中共建政后”、“旧中国”→“1949年前”、“国民党反动派”→“国民党”），引文和例句保持原文。没有中文释义的页面、其他语言、词源、翻译都不收。
 
 ## 来源
 

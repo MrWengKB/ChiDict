@@ -1,7 +1,7 @@
 /*
  * 从中文版 Wiktionary 的数据包里取出汉语词条，转成 build.mjs 能合并的中间文件。
  *
- *   node tools/wiktionary.mjs zhwiktionary-latest-pages-articles.xml 输出.json
+ *   node tools/import/wiktionary.mjs zhwiktionary-latest-pages-articles.xml 输出.json
  *
  * 只取：汉语部分的中文释义、普通话拼音、英文对应词。其他语言、词源、翻译等一概不要。
  * 输出文件也请放在本文件夹之外。
@@ -9,10 +9,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import { map, reading, simplify } from './simplify.mjs';
+import { map, reading, simplify } from '../simplify.mjs';
 
 const [src, dest] = process.argv.slice(2);
-if (!src || !dest) { console.error('用法：node tools/wiktionary.mjs 数据包.xml 输出.json'); process.exit(1); }
+if (!src || !dest) { console.error('用法：node tools/import/wiktionary.mjs 数据包.xml 输出.json'); process.exit(1); }
 const HAN = /\p{Script=Han}/u;
 const TITLE = /^[\p{Script=Han}〇]+(?:[，、·][\p{Script=Han}〇]+)*$/u;
 

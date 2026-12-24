@@ -5,7 +5,7 @@
 展开模板用 EnDict 的 tools/wiktionary/extract.py，两个仓库要放在同一个文件夹里。
 数据包是单个 bz2 流，这里按 bz2 块切开并行解压。"""
 import bz2, html, json, multiprocessing as mp, os, re, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../EnDict/tools/wiktionary'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../EnDict/tools/wiktionary'))
 from extract import R
 
 MAGIC, END = (0x314159265359).to_bytes(6, 'big'), 0x177245385090

@@ -1,26 +1,22 @@
 /*
- * 从 chinese-xinhua 的原始数据生成 data/。
+ * 存档：当初从原始数据生成主数据 dict/ 的程序。现在的订正直接改 dict/，不要用它。
+ * 只在导入新来源时参考，结果写到仓库以外；并入 dict/ 时只加没有的词条，不得覆盖已有的内容。
  *
- *   node tools/build.mjs 路径/chinese-xinhua/data 路径/zhwiktionary-chinese.json 路径/english-chinese.json
+ *   node tools/import/build.mjs 路径/chinese-xinhua/data 路径/zhwiktionary-chinese.json 路径/english-chinese.json 输出文件夹
  *
- * 第二个文件由 wiktionary.mjs 生成，提供现代释义、缺少的词条、拼音和英文。
- * 第三个文件由 translations.py 和 english.mjs 生成，只补前两者都没有的词，释义是英文词。
- *
- * 原始数据请放在本文件夹之外：这里的一切都会发布到网站上。
+ * 第二个文件由 wiktionary.mjs 生成，第三个由 translations.py 和 english.mjs 生成。
  */
 import { restoreZhu, READING } from './zhu.mjs';
 import { restoreText, restoreWords, restoreIdioms, restoreNames, respell, MISSPELT } from './restore.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '../..');
 const src = process.argv[2];
-if (!src) { console.error('用法：node tools/build.mjs 路径/chinese-xinhua/data'); process.exit(1); }
+if (!src) { console.error('用法见文件开头'); process.exit(1); }
 const wiki = process.argv[3] ? JSON.parse(restoreZhu(fs.readFileSync(process.argv[3], 'utf8'))) : [];
 const english = process.argv[4] ? JSON.parse(restoreZhu(fs.readFileSync(process.argv[4], 'utf8'))) : [];
 const read = f => JSON.parse(fs.readFileSync(path.join(src, f + '.json'), 'utf8'));
-const SHARD_CHARS = 45_000;
 const stats = {};
 const count = (k, n = 1) => { stats[k] = (stats[k] || 0) + n; };
 
@@ -613,7 +609,7 @@ const rows = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8').split('\n
 const judge = (w, s, to) => { if (!judged.has(w)) judged.set(w, new Map()); judged.get(w).set(unmark(s), to.replace(/。$/, '')); };
 const fixes = rows('./idiom-fixes.tsv'), fixed = new Set(fixes.map(([w, , to]) => w + to)); // 原句有错的
 for (const [w, s, to] of fixes) judge(w, s, to);
-for (const [w, s] of rows('./idiom-glosses.tsv')) if (!fixed.has(w + s)) judge(w, s, s);
+for (const [w, s] of rows('./idiom-judged.tsv')) if (!fixed.has(w + s)) judge(w, s, s);
 const used = new Set();
 const byHand = (s, k) => !judged.has(k) ? s : s.match(/[^。]*。?/g).map(x => {
   const y = x && judged.get(k).get(unmark(x));
@@ -717,18 +713,6 @@ function score(k, e) {
   return Math.min(99, Math.min(9, n) * 10 + (e.e ? 5 : 0) + (updated.get(k) ? 15 : 0));
 }
 const kind = e => (e.c ? 'c' : e.i ? 'i' : e.w ? 'w' : 'x');
-// 词的无调读音：每个字都是首选读音时为空，不确定时为 ?
-const spell = (k, e) => {
-  if ([...k].length === 1) return '';
-  if (!e.p) return '?';
-  const p = e.p.split(' ').map(bare), cs = [...k].filter(c => HAN.test(c));
-  return cs.every((c, i) => p[i] === bare(readings.get(c)?.[0] || usual.get(c) || '')) ? '' : p.join(' ');
-};
-// 每行：词、类别（c 字 i 成语 w 词 x 歇后语）和常用程度、读音、歇后语的谜底
-const list = keys.map(k => {
-  const e = entries.get(k);
-  return `${k}\t${kind(e)}${score(k, e)}\t${spell(k, e)}${e.x ? '\t' + e.x.join('；') : ''}`.trimEnd();
-}).join('\n');
 // 每个字的无调读音，供拼音搜索
 const inUse = new Set(keys.flatMap(k => [...k]));
 const pinyin = {};
@@ -736,39 +720,25 @@ for (const ch of inUse) if (HAN.test(ch)) {
   const s = [...new Set([...(readings.get(ch) || []).map(bare), bare(usual.get(ch) || '')].filter(Boolean))];
   if (s.length) pinyin[ch] = s.join(' ');
 }
-const helper = JSON.stringify({ pinyin, simple });
 
-const out = path.join(ROOT, 'data');
-fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(path.join(out, 's'), { recursive: true });
-const hash = crypto.createHash('sha256').update(list).update(helper);
-const starts = [];
-let buf = [], size = 0, first = null, total = 0;
-const flush = () => {
-  if (!buf.length) return;
-  const t = '{' + buf.join(',\n') + '}';
-  hash.update(t);
-  total += Buffer.byteLength(t);
-  fs.writeFileSync(path.join(out, 's', starts.length + '.json'), t);
-  starts.push(first);
-  buf = []; size = 0;
-};
+// 只写成主数据（dict/）的格式，放到仓库以外；怎样并入 dict/ 见 README。绝不直接写 dict/ 和 data/
+const out = path.resolve(process.argv[5] || '');
+if (!process.argv[5] || !path.relative(ROOT, out).startsWith('..')) { console.error('第四个参数要给一个仓库以外的文件夹'); process.exit(1); }
+fs.mkdirSync(path.join(out, 'words'), { recursive: true });
+const files = new Map();
 for (const k of keys) {
-  const s = JSON.stringify(k) + ':' + JSON.stringify(entries.get(k));
-  if (size && size + s.length > SHARD_CHARS) flush();
-  if (!buf.length) first = k;
-  buf.push(s); size += s.length;
+  const e = entries.get(k), t = kind(e), row = { k, n: score(k, e) };
+  if (credit.has(k)) { const [page, parts] = credit.get(k); row.zhwikt = [page, ...parts]; }
+  if (fromEnglish.has(k)) row.enwikt = fromEnglish.get(k).from;
+  const letter = (e.p || pinyin[[...k].find(c => pinyin[c])] || '').normalize('NFD').replace(/[^a-z]/gi, '')[0]?.toLowerCase() || 'other';
+  const f = { c: 'chars', i: 'idioms', x: 'sayings' }[t] || 'words/' + letter;
+  if (!files.has(f)) files.set(f, []);
+  files.get(f).push(JSON.stringify({ ...row, ...e }));
 }
-flush();
-fs.writeFileSync(path.join(out, 'words.txt'), list);
-fs.writeFileSync(path.join(out, 'pinyin.json'), helper);
-if (fromEnglish.size) fs.writeFileSync(path.join(out, 'english.txt'), '# 取自英文版 Wiktionary 的词条（CC BY-SA 4.0）。每行：词条、原页面。原页面和作者名单：https://en.wiktionary.org/wiki/原页面\n'
-  + [...fromEnglish].sort((a, b) => cmp(a[0], b[0])).map(([k, r]) => `${k}\t${r.from.join('；')}`).join('\n') + '\n');
-if (wiki.length) fs.writeFileSync(path.join(out, 'wiktionary.txt'), '# 取自中文版 Wiktionary 的内容（CC BY-SA 4.0）。每行：词条、原页面、取用部分。原页面和作者名单：https://zh.wiktionary.org/wiki/原页面\n'
-  + [...credit].sort((a, b) => cmp(a[0], b[0])).map(([k, [t, w]]) => `${k}\t${t}\t${[...w].join('、')}`).join('\n') + '\n');
-const version = hash.digest('hex').slice(0, 10);
-fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ version, words: keys.length, mb: Math.round((total + Buffer.byteLength(list) + Buffer.byteLength(helper)) / 1e6), starts }));
-console.log({ version, entries: keys.length, shards: starts.length, mb: (total / 1e6).toFixed(1), list: Buffer.byteLength(list), helper: helper.length });
+for (const [f, rows] of files) fs.writeFileSync(path.join(out, f + '.jsonl'), rows.join('\n') + '\n');
+const table = o => Object.entries(o).map(x => x.join('\t')).join('\n') + '\n';
+fs.writeFileSync(path.join(out, 'pinyin.tsv'), table(pinyin));
+fs.writeFileSync(path.join(out, 'simple.tsv'), table(simple));
 console.log(stats);
 
 if (process.env.DEBUG) {

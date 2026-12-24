@@ -1,14 +1,14 @@
 /*
  * 整理 translations.py 取出的两份数据，供 build.mjs 补缺词。
  *
- *   node tools/english.mjs 译词.jsonl 汉语词条.jsonl 输出.json EnDict的data/words.txt
+ *   node tools/import/english.mjs 译词.jsonl 汉语词条.jsonl 输出.json EnDict的data/words.txt
  *
  * 有汉语词条的用它的英文释义，没有的用译出这个词的英文词作释义。
  * 译词只留可以当词条的，去掉短语、整句和解释性译文。
  * 输出：[[词, 拼音, [释义…], 是否专名, 原写法, [原页面…]], …]
  */
 import fs from 'node:fs';
-import { simplify } from './simplify.mjs';
+import { simplify } from '../simplify.mjs';
 
 const [src, own, dest, words] = process.argv.slice(2);
 const known = new Set(words ? fs.readFileSync(words, 'utf8').split('\n').map(l => l.split('\t')[0].replace(/\d+$/, '').toLowerCase()) : []);

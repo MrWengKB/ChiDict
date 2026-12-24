@@ -1,5 +1,5 @@
 // 用 macOS 自带的 ICU 生成 tools/han.tsv：汉字、常用读音、简体。
-//   swift tools/han.swift > tools/han.tsv
+//   swift tools/import/han.swift > tools/han.tsv
 import Foundation
 func icu(_ s: String, _ id: String) -> String {
   let m = NSMutableString(string: s)
