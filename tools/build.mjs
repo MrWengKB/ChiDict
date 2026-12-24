@@ -608,12 +608,11 @@ function glosses(s, word) {
 }
 // 程序分不清的，照人工逐条判定的清单
 const unmark = s => s.replace(/[：。]/g, ''), judged = new Map();
-for (const l of fs.readFileSync(new URL('./idiom-glosses.tsv', import.meta.url), 'utf8').split('\n')) {
-  if (!l || l[0] === '#') continue;
-  const [w, s, fix] = l.split('\t'); // 第三列：原句有错，改成这样
-  if (!judged.has(w)) judged.set(w, new Map());
-  judged.get(w).set(unmark(s), (fix || s).replace(/。$/, ''));
-}
+const rows = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('\t'));
+const judge = (w, s, to) => { if (!judged.has(w)) judged.set(w, new Map()); judged.get(w).set(unmark(s), to.replace(/。$/, '')); };
+const fixes = rows('./idiom-fixes.tsv'), fixed = new Set(fixes.map(([w, , to]) => w + to)); // 原句有错的
+for (const [w, s, to] of fixes) judge(w, s, to);
+for (const [w, s] of rows('./idiom-glosses.tsv')) if (!fixed.has(w + s)) judge(w, s, s);
 const used = new Set();
 const byHand = (s, k) => !judged.has(k) ? s : s.match(/[^。]*。?/g).map(x => {
   const y = x && judged.get(k).get(unmark(x));
