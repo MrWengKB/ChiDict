@@ -1,4 +1,5 @@
-{"裂罅":{"w":{"s":["破裂之缝隙"]},"e":"rift","p":"liè xià"},
+{"裂缝喷发口":{"w":{"s":["(vulcanology, geology) fissure vent"]},"p":"liè féng pēn fā kǒu"},
+"裂罅":{"w":{"s":["破裂之缝隙"]},"e":"rift","p":"liè xià"},
 "裂肤":{"w":{"s":["谓皮肤皲裂。形容极其寒冷。"]},"p":"liè fū"},
 "裂虫":{"w":{"s":["syllid"]},"p":"liè chóng"},
 "裂裂":{"w":{"s":["象声词。"]}},
@@ -581,6 +582,4 @@
 "褊性":{"w":{"s":["(literary) narrow-mindedness; narrow-minded nature"]},"p":"biǎn xìng"},
 "褊狭":{"w":{"s":["(literary) narrow and small"]},"p":"biǎn xiá"},
 "褊窄":{"w":{"s":["narrow; cramped","narrow-minded"]},"p":"biǎn zhǎi"},
-"褊衷":{"w":{"s":["(literary) narrow heart"]},"p":"biǎn zhōng"},
-"褋":{"c":{"r":[{"p":"dié","s":["单衣。"]}],"rare":1}},
-"褍":{"c":{"r":[{"p":"duān","s":["衣的正幅。"]}],"rare":1}}}
+"褊衷":{"w":{"s":["(literary) narrow heart"]},"p":"biǎn zhōng"}}
