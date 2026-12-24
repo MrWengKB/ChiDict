@@ -18,6 +18,7 @@
 | `sw.js` | 离线支持 |
 | `data/` | 程序生成，不要手改 |
 | `tools/build.mjs` | 由原始数据生成 `data/` |
+| `tools/restore.mjs` | 还原原始数据里被毁的字：GBK 字节 A3BA（：）和 A1B0（“）被整串删掉，跨字时两个字并成一个，如“模糊”→“凝” |
 | `tools/wiktionary.mjs` | 从中文版 Wiktionary 数据包取出汉语词条，供 `build.mjs` 合并 |
 | `data/wiktionary.txt` | 哪些内容取自 Wiktionary |
 | `tools/translations.py`、`tools/english.mjs` | 从英文版 Wiktionary 数据包取出汉语词条和译词，供 `build.mjs` 补缺词 |

@@ -1,4 +1,5 @@
-{"轰震":{"w":{"s":["轰动震荡。"]}},
+{"轰雷贯耳":{"i":{"s":["打雷的声音贯满耳边。形容人的声名很大。"],"d":"元·郑光祖《王粲登楼》第一折：“久闻贤士大名，如轰雷贯耳。”"},"e":"like thunder piercing the ear-speak of sb.'s name","p":"hōng léi guàn ěr"},
+"轰震":{"w":{"s":["轰动震荡。"]}},
 "轰饮":{"w":{"s":["狂饮；闹酒。"]},"p":"hōng yǐn"},
 "轰驾":{"w":{"s":["纷杂叠砌的样子。"]}},
 "轰鸣":{"w":{"s":["发了轰隆轰隆的巨大声音礼炮、。"]},"e":"thunder","p":"hōng míng"},
@@ -330,7 +331,7 @@
 "轻拿轻放":{"w":{"s":["to handle with care"]},"p":"qīng ná qīng fàng"},
 "轻挑":{"w":{"s":["犹轻佻。"]}},
 "轻捷":{"w":{"s":["动作轻快敏捷轻捷善斗｜轻捷的脚步。"]},"e":"spry and light","p":"qīng jié"},
-"轻描淡写":{"i":{"s":["原指描绘时用浅淡的颜色轻轻地着笔。现多指说话写文章把重要问题轻轻带过。"],"d":"清·吴趼人《二十年目睹之怪现状》第四十八回：“臬台见他说得这等轻描淡写，更是着急。”","x":["写文章该详的地方要详，不可～。"]},"w":{"s":["本指绘画时用浅淡的颜色轻轻描绘指着力不多的描写或叙述医生有时会用轻描淡写的话来安慰病人，以减轻其精神压力。"]},"e":"adumbrate; understate","p":"qīng miáo dàn xiě"},
+"轻描淡写":{"i":{"s":["原指描绘时用浅淡的颜色轻轻地着笔。现多指说话写文章把重要问题轻轻带过。"],"d":"清·吴趼人《二十年目睹之怪现状》第四十八回：“臬台见他说得这等轻描淡写，更是着急。”","x":["写文章该详的地方要详，不可～。"]},"w":{"s":["本指绘画时用浅淡的颜色轻轻描绘。后指着力不多的描写或叙述医生有时会用轻描淡写的话来安慰病人，以减轻其精神压力。"]},"e":"adumbrate; understate","p":"qīng miáo dàn xiě"},
 "轻擎":{"w":{"s":["（粤语）轻便。","（粤语）容易做，不困难。","（粤语）不重要。"]}},
 "轻敌":{"w":{"s":["轻视、低估敌人。","谓藐视敌方。"]},"e":"underestimate the enemy","p":"qīng dí"},
 "轻敏":{"w":{"s":["轻率而敏捷。"]},"p":"qīng mǐn"},
@@ -670,6 +671,4 @@
 "载伯德":{"w":{"s":["(Catholicism) Zebedee"]},"p":"zǎi bó dé"},
 "载体":{"w":{"s":["carrier; vehicle; medium; purveyor","(molecular biology) vector"]},"p":"zài tǐ"},
 "载体蛋白":{"w":{"s":["(protein) carrier protein"]},"p":"zài tǐ dàn bái"},
-"载入":{"w":{"s":["to set down in writing; to record; to be written into","(computing) to load"]},"p":"zài rù"},
-"载入史册":{"w":{"s":["to be recorded in history; to go down in history"]},"p":"zǎi rù shǐ cè"},
-"载入器":{"w":{"s":["loader"]},"p":"zài rù qì"}}
+"载入":{"w":{"s":["to set down in writing; to record; to be written into","(computing) to load"]},"p":"zài rù"}}

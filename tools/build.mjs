@@ -8,6 +8,7 @@
  *
  * 原始数据请放在本文件夹之外：这里的一切都会发布到网站上。
  */
+import { restoreText, restoreWords, restoreIdioms, restoreNames } from './restore.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -60,7 +61,15 @@ function tidy(s) {
 
 /* ---------- 读入 ---------- */
 
-const chars = read('word'), idioms = read('idiom'), words = read('ci'), sayings = read('xiehouyu');
+// 原始数据删冒号和左引号时按字节删，连带删坏了一些字（见 restore.mjs）
+const mended = Object.fromEntries(['word', 'idiom', 'ci'].map(f => [f, restoreText(fs.readFileSync(path.join(src, f + '.json'), 'utf8'), () => count('还原被毁的字'), f === 'ci')]));
+const heads = JSON.parse(mended.idiom);
+const renamed = restoreIdioms(heads, usual, s => bare(s.toLowerCase()));
+mended.idiom = JSON.stringify(heads);
+count('还原被毁的成语词头', renamed.length);
+for (const f in mended) mended[f] = restoreNames(mended[f], renamed);
+const chars = JSON.parse(mended.word), idioms = JSON.parse(mended.idiom), words = JSON.parse(mended.ci), sayings = read('xiehouyu');
+restoreWords(words);
 const known = new Set([...idioms.map(r => r.word), ...words.map(r => r.ci), ...chars.map(r => r.word)]);
 const common = new Set(); // 现代词，用来判断例句从哪里开始
 
@@ -539,7 +548,7 @@ const isWord = s => entries.has(s) || compounds.has(s);
 const DEFINES = /^(?:指|古[代时人书印]|旧[指时称]|[本原]指|比喻|形容|表示|都是|都指|一种|(?:即|同|通)[“\p{Script=Han}]|[^，。；]{1,14}的(?:一种|意思|样子|别称|代称|简称|通称|并称)$|用[来以作])/u;
 const unsure = [], guessed = [];
 // 逐条看过推断的结果，下面这些是普通句子或原文残缺，不是单字解释
-const NOT_GLOSS = ('百：样 报：冤仇 不吝：惜 不留：一点 不改：变 不舞：蹈 不说：任何 愁：长 失：差 博：广博籍 博：金 吹：开 园：内 蹉跎时：光 打草：惊 弹丸：那么 东：逝 昏：头昏 诽谤：引以为 凫：胫 师：旅 大：辂 各：走 各有：各 福：多寿 功：世界 国：家的 狗：猪 孤标独：特 一意：孤行 华亭：谷 淮南：王 虮虱：的 人：伦 见：别人 鸡：住 赋：吟 九：条 居功自：恃 景：升 三心：二意 绿：油油 飘：飞的 骈：母 病：久 祁奚：推荐 圈牢养：牛马 百其身：自身 城郭：还是 若敖：氏 杀：只 赏罚不：清 狗：养 犬：养 失败：往往 十：家 守：住 宋：国产 说亲：切 天道人：事 同：吃 文章：厌恶 相：行 洗：干净 南冠楚：国 一：只 一纸：价值 药笼中：备 正：合自己 所：学 众：大队 众：箭 秀才：多数 昏昏：凝 指日可：以 指：为亲戚 逐日追：逐 牛蹄：印 左：看 头：面人物 休养：何处 薄：薄冰 探头：或 难：辨 玉：贵物 如：同 共：同 人生如：同 不敢：自 不分：界 不分：高 不伦不：同 出入无：间 旁：通 袖：子长 长：颈 吹：影 神：通 叹：一口 勃然奋：发 恍：忽 号啕大：哭 放：开眼 河：梁 互相：称 贯：通 枯：木头 将：门将 尖：嘴 驾：轻车 日月：前 热气：蒸 滂沱大：雨 猫：同 抓：抓 三：二天 奕：奕 倾囊：倒箧 流水：一去 水落：下去 说：长处 说：东家 染：须发 千：古时 奉公：行事 六：亲父 搓手：相摩 亘：古人 无：起始 心：神不宁 日：逐日 一箪：食物 一刻：时光 一年：半年 招：惹 地：地形天 亿：万年 云：雾 握手：谈笑 不可：接 色：面色眉').split(' ');
+const NOT_GLOSS = ('百：样 报：冤仇 不吝：惜 不留：一点 不改：变 不舞：蹈 不说：任何 愁：长 失：差 博：广博籍 博：金 吹：开 园：内 蹉跎时：光 打草：惊 弹丸：那么 东：逝 昏：头昏 诽谤：引以为 凫：胫 师：旅 大：辂 各：走 各有：各 福：多寿 功：世界 国：家的 狗：猪 孤标独：特 一意：孤行 华亭：谷 淮南：王 虮虱：的 人：伦 见：别人 鸡：住 赋：吟 九：条 居功自：恃 景：升 三心：二意 绿：油油 飘：飞的 骈：母 病：久 祁奚：推荐 圈牢养：牛马 百其身：自身 城郭：还是 若敖：氏 杀：只 赏罚不：清 狗：养 犬：养 失败：往往 十：家 守：住 宋：国产 说亲：切 天道人：事 同：吃 文章：厌恶 相：行 洗：干净 南冠楚：国 一：只 一纸：价值 药笼中：备 正：合自己 所：学 众：大队 众：箭 秀才：多数 昏昏：模糊 指日可：以 指：为亲戚 逐日追：逐 牛蹄：印 左：看 头：面人物 休养：何处 薄：薄冰 探头：或 难：辨 玉：贵物 如：同 共：同 人生如：同 不敢：自 不分：界 不分：高 不伦不：同 出入无：间 旁：通 袖：子长 长：颈 吹：影 神：通 叹：一口 勃然奋：发 恍：忽 号啕大：哭 放：开眼 河：梁 互相：称 贯：通 枯：木头 将：门将 尖：嘴 驾：轻车 日月：前 热气：蒸 滂沱大：雨 猫：同 抓：抓 三：二天 奕：奕 倾囊：倒箧 流水：一去 水落：下去 说：长处 说：东家 染：须发 千：古时 奉公：行事 六：亲父 搓手：相摩 亘：古人 无：起始 心：神不宁 日：逐日 一箪：食物 一刻：时光 一年：半年 招：惹 地：地形天 亿：万年 云：雾 握手：谈笑 不可：接 色：面色眉').split(' ');
 function headOf(seg, word) { // 段首出自成语的字词，可以是“横、暴”这样并列的
   const list = seg.match(/^((?:\p{Script=Han}{1,3}、)+)/u);
   if (list) {
